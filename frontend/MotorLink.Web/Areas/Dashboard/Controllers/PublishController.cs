@@ -87,7 +87,7 @@ public sealed class PublishController(IVehiclesApi vehicles, IListingsApi listin
         var r = await vehicles.DeleteImageAsync(vehicleId, imageId, ct);
         if (!r.Success) return Fail(r.Error!);
         var list = await vehicles.ImagesAsync(vehicleId, ct);
-        return Json(new { ok = true, images = list.Value });
+        return list.Success ? Json(new { ok = true, images = list.Value }) : Fail(list.Error!);
     }
 
     public sealed record OrderBody(List<Guid> ImageIds);

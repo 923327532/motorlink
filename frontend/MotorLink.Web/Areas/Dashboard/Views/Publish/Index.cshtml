@@ -1,0 +1,184 @@
+@model WizardViewModel
+@using System.Text.Json
+@using System.Globalization
+@{
+    var vehicle = Model.Vehicle;
+    var listing = Model.Listing;
+    var editable = ViewData["Editable"] is not false;
+    var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    string Value(object? source, string property, string fallback = "")
+    {
+        var value = source?.GetType().GetProperty(property)?.GetValue(source);
+        return value is null ? fallback : Convert.ToString(value, CultureInfo.InvariantCulture) ?? fallback;
+    }
+}
+<div data-wizard data-editable="@editable.ToString().ToLowerInvariant()" data-start-step="@Model.StartStep"
+     data-vehicle-id="@vehicle?.Id" data-listing-id="@listing?.Id" data-images="@JsonSerializer.Serialize(Model.Images, json)"
+     data-max-photos="@Model.Plan.Usage.MaxPhotosPerVehicle" data-active-used="@Model.Plan.Usage.ActiveListings" data-active-max="@Model.Plan.Usage.MaxActiveListings">
+    <p>Completa los datos y guarda tu borrador para continuar cuando quieras. Plan: <strong>@Model.Plan.Plan.Name</strong>.</p>
+    @if (!editable)
+    {
+        <div class="alert alert-info">La publicación está en proceso de revisión o publicada. Puedes consultar sus datos y gestionar las fotografías.</div>
+    }
+    <ol class="stepper mb-4" aria-label="Pasos de publicación">
+        @foreach (var label in new[] { "Vehículo", "Ficha técnica", "Modalidades", "Contacto", "Fotografías" })
+        {
+            <li class="stepper__item" data-stepper><span class="stepper__label">@label</span></li>
+        }
+    </ol>
+    <div class="alert alert-danger" data-wizard-error role="alert" hidden></div>
+    <form id="wizard-form" novalidate data-no-loading>
+        <fieldset class="wizard-step card p-3 mb-3" data-step="1">
+            <legend>Datos del vehículo</legend>
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="vehicleTypeId">Tipo de vehículo *</label>
+                    <select class="form-select" id="vehicleTypeId" name="vehicleTypeId" data-field="vehicle" required>
+                        <option value="">Seleccionar</option>
+                        @foreach (var type in Model.Types) { <option value="@type.Id" data-code="@type.Code" selected="@(vehicle?.VehicleTypeId == type.Id)">@type.Name</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label" for="brandId">Marca *</label>
+                    <select class="form-select" id="brandId" name="brandId" data-field="vehicle" required
+                            data-cascade='{"target":"#modelId","url":"/catalogos/modelos","params":{"brandId":"#brandId","vehicleTypeId":"#vehicleTypeId"},"require":["brandId","vehicleTypeId"]}'>
+                        <option value="">Seleccionar</option>
+                        @foreach (var brand in Model.Brands) { <option value="@brand.Id" selected="@(vehicle?.BrandId == brand.Id)">@brand.Name</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label" for="modelId">Modelo *</label>
+                    <select class="form-select" id="modelId" name="modelId" data-field="vehicle" data-selected="@vehicle?.ModelId" required>
+                        <option value="">Seleccionar</option>
+                        @if (vehicle is not null) { <option value="@vehicle.ModelId" selected>@vehicle.ModelName</option> }
+                    </select>
+                </div>
+                @foreach (var field in new[] { ("manufactureYear", "ManufactureYear", "Año de fabricación", "number"), ("modelYear", "ModelYear", "Año del modelo", "number"), ("version", "Version", "Versión", "text"), ("mileage", "Mileage", "Kilometraje", "number"), ("plate", "Plate", "Placa", "text"), ("color", "Color", "Color", "text"), ("previousOwners", "PreviousOwners", "Propietarios anteriores", "number") })
+                {
+                    <div class="col-md-4"><label class="form-label" for="@field.Item1" data-plate-label="@(field.Item1 == "plate" ? "" : null)">@field.Item3</label>
+                        <input class="form-control" id="@field.Item1" name="@field.Item1" data-field="vehicle" type="@field.Item4"
+                               value="@Value(vehicle, field.Item2, field.Item1 is "mileage" or "previousOwners" ? "0" : "")"
+                               required="@(field.Item1 is "manufactureYear" or "modelYear" or "mileage")"
+                               min="@(field.Item4 == "number" ? (field.Item1.EndsWith("Year") ? "1900" : "0") : null)"
+                               max="@(field.Item1.EndsWith("Year") ? (DateTime.UtcNow.Year + 1).ToString() : field.Item1 == "mileage" ? "3000000" : field.Item1 == "previousOwners" ? "30" : null)" />
+                    </div>
+                }
+                <div class="col-md-4"><label class="form-label" for="condition">Condición *</label>
+                    <select class="form-select" id="condition" name="condition" data-field="vehicle" required>
+                        <option value="">Seleccionar</option>
+                        @foreach (var item in new[] { ("NEW", "Nuevo"), ("SEMI_NEW", "Seminuevo"), ("USED", "Usado") }) { <option value="@item.Item1" selected="@(vehicle?.Condition == item.Item1)">@item.Item2</option> }
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="wizard-step card p-3 mb-3" data-step="2" hidden>
+            <legend>Ficha técnica</legend>
+            <div class="alert alert-info" data-type-hint hidden><div></div></div>
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label" for="fuelType">Combustible *</label>
+                    <select class="form-select" id="fuelType" name="fuelType" data-field="vehicle" required>
+                        <option value="">Seleccionar</option>
+                        @foreach (var item in new[] { ("GASOLINE", "Gasolina"), ("DIESEL", "Diésel"), ("LPG", "GLP"), ("CNG", "GNV"), ("HYBRID", "Híbrido"), ("ELECTRIC", "Eléctrico") }) { <option value="@item.Item1" selected="@(vehicle?.FuelType == item.Item1)">@item.Item2</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label" for="transmission">Transmisión *</label>
+                    <select class="form-select" id="transmission" name="transmission" data-field="vehicle" required>
+                        <option value="">Seleccionar</option>
+                        <option value="MANUAL" selected="@(vehicle?.Transmission == "MANUAL")">Manual</option>
+                        <option value="AUTOMATIC" selected="@(vehicle?.Transmission == "AUTOMATIC")">Automática</option>
+                    </select>
+                </div>
+                <div class="col-md-4" data-field-wrap="traction"><label class="form-label" for="traction">Tracción</label>
+                    <select class="form-select" id="traction" name="traction" data-field="vehicle">
+                        <option value="">Seleccionar</option>
+                        @foreach (var item in new[] { ("FWD", "Delantera"), ("RWD", "Trasera"), ("AWD", "Integral"), ("FOUR_BY_FOUR", "4x4") }) { <option value="@item.Item1" selected="@(vehicle?.Traction == item.Item1)">@item.Item2</option> }
+                    </select>
+                </div>
+                @foreach (var field in new[] { ("engineDisplacementCc", "EngineDisplacementCc", "Cilindrada (cc)", "20000"), ("doors", "Doors", "Puertas", "8"), ("seats", "Seats", "Asientos", "100"), ("loadCapacityKg", "LoadCapacityKg", "Capacidad de carga (kg)", "100000") })
+                {
+                    <div class="col-md-4" data-field-wrap="@field.Item1"><label class="form-label" for="@field.Item1">@field.Item3 <span data-req="@field.Item1" hidden>*</span></label>
+                        <input class="form-control" type="number" id="@field.Item1" name="@field.Item1" data-field="vehicle" min="1" max="@field.Item4" value="@Value(vehicle, field.Item2)" />
+                    </div>
+                }
+                @foreach (var field in new[] { ("hasAirConditioning", "HasAirConditioning", "Aire acondicionado"), ("hasGps", "HasGps", "GPS"), ("hasInsurance", "HasInsurance", "Seguro"), ("hasValidSoat", "HasValidSoat", "SOAT vigente"), ("hasValidTechnicalReview", "HasValidTechnicalReview", "Revisión técnica vigente") })
+                {
+                    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="@field.Item1" name="@field.Item1" data-field="vehicle" checked="@(Value(vehicle, field.Item2) == "True")" /><label class="form-check-label" for="@field.Item1">@field.Item3</label></div></div>
+                }
+                <div class="col-12"><label class="form-label" for="vehicleDescription">Descripción del vehículo</label><textarea class="form-control" id="vehicleDescription" name="description" data-field="vehicle" maxlength="2000">@vehicle?.Description</textarea></div>
+                <div class="col-12 form-check"><input class="form-check-input" type="checkbox" id="legalOther" checked="@(!string.IsNullOrEmpty(vehicle?.LegalOwnerName))" /><label class="form-check-label" for="legalOther">El propietario legal es otra persona</label></div>
+                <div class="col-12" data-legal-wrap hidden>
+                    <label class="form-label" for="legalOwnerName">Nombre del propietario legal</label><input class="form-control" id="legalOwnerName" name="legalOwnerName" data-field="vehicle" value="@vehicle?.LegalOwnerName" maxlength="150" />
+                    <label class="form-label" for="legalOwnerRelationship">Relación con el propietario</label><input class="form-control" id="legalOwnerRelationship" name="legalOwnerRelationship" data-field="vehicle" value="@vehicle?.LegalOwnerRelationship" maxlength="80" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="wizard-step card p-3 mb-3" data-step="3" hidden>
+            <legend>Publicación y modalidades</legend>
+            <label class="form-label" for="title">Título *</label><input class="form-control mb-3" id="title" name="title" data-field="listing" value="@listing?.Title" required minlength="5" maxlength="150" />
+            <label class="form-label" for="listingDescription">Descripción del anuncio</label><textarea class="form-control mb-3" id="listingDescription" name="description" data-field="listing" maxlength="4000">@listing?.Description</textarea>
+            @foreach (var item in new[] { ("SALE", "Venta", "sale"), ("RENT", "Alquiler", "rent"), ("WORK_RENT", "Alquiler para trabajar", "work") })
+            {
+                var op = listing?.Operations.FirstOrDefault(o => o.OperationType == item.Item1);
+                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="toggle-@item.Item3" data-op-toggle="@item.Item1" checked="@(op is not null)" /><label class="form-check-label" for="toggle-@item.Item3">@item.Item2</label></div>
+                <div class="card p-3 mb-3" data-op-block="@item.Item1" hidden>
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label" for="@item.Item3-currency">Moneda</label><select class="form-select" id="@item.Item3-currency" data-op-field="currency"><option value="PEN" selected="@(op?.Currency != "USD")">Soles</option><option value="USD" selected="@(op?.Currency == "USD")">Dólares</option></select></div>
+                        @foreach (var rate in item.Item1 == "SALE" ? new[] { ("price", "salePrice", "SalePrice", "Precio de venta") } : new[] { ("daily", "dailyRate", "DailyRate", "Tarifa diaria"), ("weekly", "weeklyRate", "WeeklyRate", "Tarifa semanal"), ("monthly", "monthlyRate", "MonthlyRate", "Tarifa mensual"), ("guarantee", "guarantee", "Guarantee", "Garantía") })
+                        {
+                            <div class="col-md-4"><label class="form-label" for="@item.Item3-@rate.Item1">@rate.Item4</label><input class="form-control" id="@item.Item3-@rate.Item1" data-op-field="@rate.Item2" type="number" min="@(rate.Item2 == "guarantee" ? "0" : "0.01")" step="0.01" value="@Value(op, rate.Item3)" /></div>
+                        }
+                        <div class="col-md-4"><label class="form-label" for="@item.Item3-date">Disponible desde</label><input class="form-control" id="@item.Item3-date" data-op-field="availableFrom" type="date" value="@op?.AvailableFrom?.ToString("yyyy-MM-dd")" /></div>
+                        <div class="col-12 form-check"><input class="form-check-input" id="@item.Item3-negotiable" type="checkbox" data-op-field="isNegotiable" checked="@(op?.IsNegotiable == true)" /><label class="form-check-label" for="@item.Item3-negotiable">Precio negociable</label></div>
+                        <div class="col-12"><label class="form-label" for="@item.Item3-conditions">Condiciones</label><textarea class="form-control" id="@item.Item3-conditions" data-op-field="additionalConditions" maxlength="1000">@op?.AdditionalConditions</textarea></div>
+                        @if (item.Item1 == "WORK_RENT")
+                        {
+                            @foreach (var field in new[] { ("allowedUse", "AllowedUse", "Uso permitido", "TAXI:Taxi|DELIVERY:Delivery|TRANSPORT:Transporte|CARGO:Carga"), ("shift", "Shift", "Turno", "DAY:Día|NIGHT:Noche|FULL:Completo"), ("fuelPaidBy", "FuelPaidBy", "Combustible a cargo de", "OWNER:Propietario|DRIVER:Conductor|SHARED:Compartido"), ("maintenancePaidBy", "MaintenancePaidBy", "Mantenimiento a cargo de", "OWNER:Propietario|DRIVER:Conductor|SHARED:Compartido"), ("insurancePaidBy", "InsurancePaidBy", "Seguro a cargo de", "OWNER:Propietario|DRIVER:Conductor|SHARED:Compartido") })
+                            {
+                                <div class="col-md-4"><label class="form-label" for="work-@field.Item1">@field.Item3</label><select class="form-select" id="work-@field.Item1" data-work-field="@field.Item1">
+                                    @foreach (var option in field.Item4.Split('|')) { var parts = option.Split(':'); <option value="@parts[0]" selected="@(Value(op?.WorkRent, field.Item2) == parts[0])">@parts[1]</option> }
+                                </select></div>
+                            }
+                            @foreach (var field in new[] { ("license", "licenseType", "LicenseType", "Licencia", "text"), ("zone", "workZone", "WorkZone", "Zona de trabajo", "text"), ("experience", "minExperienceYears", "MinExperienceYears", "Años de experiencia", "number"), ("km", "monthlyKmLimit", "MonthlyKmLimit", "Límite mensual de km", "number"), ("requirements", "driverRequirements", "DriverRequirements", "Requisitos del conductor", "text") })
+                            {
+                                <div class="col-md-4"><label class="form-label" for="work-@field.Item1">@field.Item4</label><input class="form-control" id="work-@field.Item1" type="@field.Item5" data-work-field="@field.Item2" value="@Value(op?.WorkRent, field.Item3)" min="@(field.Item2 == "monthlyKmLimit" ? "1" : "0")" /></div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </fieldset>
+        <fieldset class="wizard-step card p-3 mb-3" data-step="4" hidden>
+            <legend>Contacto y ubicación</legend>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="advertiserType">Tipo de anunciante</label><select class="form-select" id="advertiserType" name="advertiserType" data-field="listing"><option value="PERSONAL" selected="@(listing?.AdvertiserType != "BUSINESS")">Persona</option><option value="BUSINESS" selected="@(listing?.AdvertiserType == "BUSINESS")">Empresa</option></select></div>
+                <div class="col-md-6" data-business-wrap hidden><label class="form-label" for="businessName">Nombre comercial</label><input class="form-control" id="businessName" name="businessName" data-field="listing" value="@listing?.BusinessName" maxlength="200" /></div>
+                @foreach (var field in new[] { ("phoneNumber", "PhoneNumber", "Teléfono"), ("whatsAppNumber", "WhatsAppNumber", "WhatsApp"), ("contactHours", "ContactHours", "Horario de contacto"), ("locationReference", "LocationReference", "Referencia de ubicación"), ("additionalConditions", "AdditionalConditions", "Condiciones generales") })
+                {
+                    <div class="col-md-6"><label class="form-label" for="@field.Item1">@field.Item3</label><input class="form-control" id="@field.Item1" name="@field.Item1" data-field="listing" value="@Value(listing, field.Item2)" /></div>
+                }
+                <div class="col-md-4"><label class="form-label" for="departmentId">Departamento *</label>
+                    <select class="form-select" id="departmentId" name="departmentId" data-field="listing" required data-cascade='{"target":"#provinceId","url":"/catalogos/provincias","params":{"departmentId":"#departmentId"},"require":["departmentId"]}'>
+                        <option value="">Seleccionar</option>
+                        @foreach (var dep in Model.Departments) { <option value="@dep.Id" selected="@(listing?.DepartmentId == dep.Id)">@dep.Name</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="form-label" for="provinceId">Provincia *</label><select class="form-select" id="provinceId" name="provinceId" data-field="listing" required data-selected="@listing?.ProvinceId" data-cascade='{"target":"#districtId","url":"/catalogos/distritos","params":{"provinceId":"#provinceId"},"require":["provinceId"]}'><option value="">Seleccionar</option></select></div>
+                <div class="col-md-4"><label class="form-label" for="districtId">Distrito *</label><select class="form-select" id="districtId" name="districtId" data-field="listing" required data-selected="@listing?.DistrictId"><option value="">Seleccionar</option></select></div>
+            </div>
+        </fieldset>
+        <fieldset class="wizard-step card p-3 mb-3" data-step="5" hidden>
+            <legend>Fotografías y envío</legend>
+            <p><span data-photo-count>0</span> de @Model.Plan.Usage.MaxPhotosPerVehicle fotografías. JPEG, PNG o WebP, máximo 5 MB por imagen.</p>
+            <div class="photo-drop mb-3" data-dropzone><label class="form-label" for="photos">Selecciona o arrastra las fotografías</label><input class="form-control" id="photos" type="file" data-photo-input accept="image/jpeg,image/png,image/webp" multiple /></div>
+            <p data-photo-empty>Aún no agregaste fotografías.</p>
+            <ul class="photo-grid" data-photo-grid aria-label="Fotografías del vehículo"></ul>
+            <ul class="check-list" data-summary></ul>
+            <div class="alert alert-warning" data-limit-notice hidden><div></div><a href="/panel/subscription">Consultar mi plan</a></div>
+            <p>La publicación se enviará a revisión antes de aparecer en el portal.</p>
+        </fieldset>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-secondary" type="button" data-prev hidden>Anterior</button>
+            <button class="btn btn-outline-primary" type="button" data-draft hidden>Guardar borrador y salir</button>
+            <button class="btn btn-primary" type="button" data-next>Siguiente</button>
+            <button class="btn btn-primary" type="button" data-submit hidden>Enviar a revisión</button>
+            <a class="btn btn-light" href="/panel/listings">Mis publicaciones</a>
+        </div>
+    </form>
+</div>

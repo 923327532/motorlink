@@ -7,6 +7,9 @@ obj/
 TestResults/
 *.log
 publish/
+# Publish es también el nombre de una carpeta de vistas MVC, no una salida de compilación.
+!frontend/MotorLink.Web/Areas/Dashboard/Views/Publish/
+!frontend/MotorLink.Web/Areas/Dashboard/Views/Publish/**
 
 ## Editores
 .idea/
