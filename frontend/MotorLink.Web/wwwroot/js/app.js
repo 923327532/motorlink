@@ -15,6 +15,7 @@ import { initNotifications } from './features/notifications.js';
 import { initWizard } from './features/wizard.js';
 import { initTheme } from './ui/theme.js';
 import { initReveal } from './ui/reveal.js';
+import { initEnhancements } from './features/enhancements.js';
 
 function start() {
     initTheme();
@@ -33,6 +34,7 @@ function start() {
     initWizard();
     initIcons();
     initReveal();
+    initEnhancements();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

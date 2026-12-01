@@ -2,8 +2,6 @@
 @{
     ViewData["Title"] = "";
     var depUrl = "/vehiculos";
-    var showcase = Model.Featured.FirstOrDefault() ?? Model.Latest.FirstOrDefault();
-    var showPrice = showcase is null ? null : Ui.Price(showcase.Operations);
 }
 
 <section class="hero" aria-labelledby="hero-title">
@@ -13,39 +11,19 @@
         <div class="hero__layout">
             <div class="hero__copy">
                 <span class="hero__pill"><span class="hero__pulse" aria-hidden="true"></span>Marketplace de vehículos en todo el Perú</span>
-                <h1 id="hero-title">Tu próximo vehículo, tu próxima oportunidad.</h1>
+                <h1 id="hero-title">Tu próximo vehículo empieza aquí.</h1>
                 <p class="hero__lead">Compra, vende o alquila autos, motos y vehículos comerciales. Negocia directo con el propietario o encuentra un vehículo para empezar a trabajar hoy.</p>
+                <div class="hero__actions">
+                    <a class="btn btn-primary btn-lg btn-glow" href="/vehiculos"><i data-lucide="search"></i>Explora vehículos<i data-lucide="arrow-right"></i></a>
+                    <a class="btn btn-outline-light btn-lg" href="/registro">Crea tu cuenta</a>
+                </div>
 
                 <dl class="hero__stats">
-                    <div><dt>Vehículos publicados</dt><dd>@Ui.Number(Model.TotalListings)</dd></div>
-                    <div><dt>Listos para trabajar</dt><dd>@Ui.Number(Model.WorkTotal)</dd></div>
-                    <div><dt>Departamentos</dt><dd>@Model.Departments.Count</dd></div>
+                    <div><i data-lucide="car"></i><dt>vehículos publicados</dt><dd>@Ui.Number(Model.TotalListings)</dd></div>
+                    <div><i data-lucide="briefcase"></i><dt>listos para trabajar</dt><dd>@Ui.Number(Model.WorkTotal)</dd></div>
+                    <div><i data-lucide="map-pin"></i><dt>departamentos</dt><dd>@Model.Departments.Count</dd></div>
                 </dl>
             </div>
-
-            @if (showcase is not null)
-            {
-                <div class="hero__visual" aria-hidden="true">
-                    <a class="showcase" href="/vehiculos/@showcase.Id" tabindex="-1">
-                        <div class="showcase__media">
-                            <img src="@Ui.Img(showcase.CoverUrl)" alt="" width="640" height="480" />
-                            @if (showcase.IsFeatured) { <span class="ml-badge ml-badge--glass"><i data-lucide="sparkles" class="icon--sm"></i>Destacada</span> }
-                        </div>
-                        <div class="showcase__body">
-                            <div>
-                                <strong>@showcase.Brand @showcase.Model @showcase.ModelYear</strong>
-                                <span><i data-lucide="map-pin" class="icon--sm"></i>@showcase.District, @showcase.Province</span>
-                            </div>
-                            @if (showPrice is not null)
-                            {
-                                <div class="showcase__price">@showPrice.Amount @if (showPrice.Suffix is not null) { <small>@showPrice.Suffix</small> }</div>
-                            }
-                        </div>
-                    </a>
-                    <div class="float-chip float-chip--a"><span class="float-chip__icon float-chip__icon--green"><i data-lucide="shield-check"></i></span><div><strong>Revisado</strong><small>por un moderador</small></div></div>
-                    <div class="float-chip float-chip--b"><span class="float-chip__icon float-chip__icon--orange"><i data-lucide="handshake"></i></span><div><strong>Negocia directo</strong><small>sin intermediarios</small></div></div>
-                </div>
-            }
         </div>
 
         <form class="search-card" method="get" action="@depUrl" role="search" aria-label="Buscar vehículos">
@@ -87,11 +65,26 @@
         <div class="category-grid" data-reveal data-reveal-stagger>
             @foreach (var c in Model.Categories)
             {
+                var key = (c.Label ?? "").ToLowerInvariant();
+                var mod = "none";
+                if (key.Contains("auto")) { mod = "car"; }
+                else if (key.Contains("moto")) { mod = "moto"; }
+                else if (key.Contains("camioneta")) { mod = "pickup"; }
+                else if (key.Contains("camion")) { mod = "truck"; }
+                else if (key.Contains("comerc")) { mod = "van"; }
                 <a class="category-tile" href="@(c.TypeId is null ? "/vehiculos" : $"/vehiculos?vehicleTypeId={c.TypeId}")">
+                    @if (mod != "none")
+                    {
+                        <img class="category-tile__img category-tile__img--@mod" src="~/images/demo/cat-@(mod).png" alt="" loading="lazy" draggable="false" />
+                    }
+                    else
+                    {
+                        <i class="category-tile__ghost" data-lucide="@c.Icon"></i>
+                    }
                     <span class="category-tile__icon"><i data-lucide="@c.Icon"></i></span>
                     <strong>@c.Label</strong>
-                    <span>@(c.Count == 1 ? "1 publicación" : $"{Ui.Number(c.Count)} publicaciones")</span>
-                    <i data-lucide="arrow-up-right" class="category-tile__arrow"></i>
+                    <span class="category-tile__count">@(c.Count == 1 ? "1 publicación" : $"{Ui.Number(c.Count)} publicaciones")</span>
+                    <span class="category-tile__go"><i data-lucide="arrow-up-right"></i></span>
                 </a>
             }
         </div>

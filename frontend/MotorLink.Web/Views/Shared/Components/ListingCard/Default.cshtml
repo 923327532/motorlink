@@ -22,6 +22,7 @@
         </button>
     </div>
     <div class="listing-card__body">
+        <span class="listing-card__verified"><i data-lucide="badge-check" class="icon--sm"></i>Verificado</span>
         <h3 class="listing-card__title"><a href="/vehiculos/@Model.Id">@Model.Brand @Model.Model @Model.ModelYear</a></h3>
         <div class="text-muted small truncate">@(Model.Version ?? Model.Title)</div>
         <div class="listing-card__meta">

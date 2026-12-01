@@ -21,8 +21,8 @@
         <aside class="auth-aside" aria-hidden="true">
             <div><partial name="_Brand" model="true" /></div>
             <div>
-                <h2>Tu próximo vehículo, tu próxima oportunidad.</h2>
-                <p class="mb-0">Compra, vende, alquila y negocia directamente con los propietarios.</p>
+                <h2>@(ViewData["AsideTitle"] ?? "Tu próximo vehículo, tu próxima oportunidad.")</h2>
+                <p class="mb-0">@(ViewData["AsideText"] ?? "Compra, vende, alquila y negocia directamente con los propietarios.")</p>
             </div>
         </aside>
     </div>

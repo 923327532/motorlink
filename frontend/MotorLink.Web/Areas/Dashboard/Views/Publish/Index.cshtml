@@ -12,10 +12,19 @@
         return value is null ? fallback : Convert.ToString(value, CultureInfo.InvariantCulture) ?? fallback;
     }
 }
-<div data-wizard data-editable="@editable.ToString().ToLowerInvariant()" data-start-step="@Model.StartStep"
+<div class="publish-page" data-wizard data-editable="@editable.ToString().ToLowerInvariant()" data-start-step="@Model.StartStep"
      data-vehicle-id="@vehicle?.Id" data-listing-id="@listing?.Id" data-images="@JsonSerializer.Serialize(Model.Images, json)"
      data-max-photos="@Model.Plan.Usage.MaxPhotosPerVehicle" data-active-used="@Model.Plan.Usage.ActiveListings" data-active-max="@Model.Plan.Usage.MaxActiveListings">
-    <p>Completa los datos y guarda tu borrador para continuar cuando quieras. Plan: <strong>@Model.Plan.Plan.Name</strong>.</p>
+    <header class="publish-page__heading">
+        <div>
+            <span class="eyebrow">PUBLICACIÓN GUIADA</span>
+            <h2>Publicar vehículo</h2>
+            <p>Completa los datos y guarda tu borrador para continuar cuando quieras.</p>
+        </div>
+        <span class="publish-page__plan"><i data-lucide="sparkles" class="icon--sm"></i>Plan @Model.Plan.Plan.Name</span>
+    </header>
+    <div class="publish-layout">
+    <div class="publish-layout__main">
     @if (!editable)
     {
         <div class="alert alert-info">La publicación está en proceso de revisión o publicada. Puedes consultar sus datos y gestionar las fotografías.</div>
@@ -181,4 +190,18 @@
             <a class="btn btn-light" href="/panel/listings">Mis publicaciones</a>
         </div>
     </form>
+    </div>
+    <aside class="publish-preview" aria-label="Vista previa de la publicación">
+        <span class="publish-preview__eyebrow"><i data-lucide="eye" class="icon--sm"></i>Vista previa</span>
+        <div class="publish-preview__card">
+            <img src="/images/demo/hero-vehicle.png" alt="Vista previa de un vehículo" />
+            <div class="publish-preview__body">
+                <strong>Tu vehículo aparecerá aquí</strong>
+                <span>Completa el formulario para crear una publicación clara y atractiva.</span>
+                <div class="publish-preview__meta"><span><i data-lucide="camera" class="icon--sm"></i>Fotos</span><span><i data-lucide="map-pin" class="icon--sm"></i>Ubicación</span></div>
+            </div>
+        </div>
+        <div class="publish-preview__tip"><i data-lucide="lightbulb" class="icon--sm"></i><span>Las publicaciones con fotos claras reciben más consultas.</span></div>
+    </aside>
+    </div>
 </div>
