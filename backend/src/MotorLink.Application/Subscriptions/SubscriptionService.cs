@@ -1,3 +1,4 @@
+using AutoMapper;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using MotorLink.Application.Common;
@@ -57,7 +58,7 @@ public interface ISubscriptionService
 
 public sealed class SubscriptionService(
     IApplicationDbContext db, ISubscriptionPermissions permissions, IPlanLimitEnforcer enforcer, IPaymentProvider payments,
-    INotificationService notifications, IAuditService audit, TimeProvider clock) : ISubscriptionService
+    INotificationService notifications, IAuditService audit, TimeProvider clock, IMapper mapper) : ISubscriptionService
 {
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
@@ -67,7 +68,7 @@ public sealed class SubscriptionService(
         var ent = await permissions.GetAsync(userId, ct);
         var sub = await db.Subscriptions.AsNoTracking().Include(s => s.Plan).FirstAsync(s => s.Id == ent.SubscriptionId, ct);
         var plan = await db.Plans.AsNoTracking().FirstAsync(p => p.Id == ent.PlanId, ct);
-        return new CurrentPlanDto(ToDto(sub), PlanDto.From(plan), await permissions.GetUsageAsync(userId, ct));
+        return new CurrentPlanDto(mapper.Map<SubscriptionDto>(sub), mapper.Map<PlanDto>(plan), await permissions.GetUsageAsync(userId, ct));
     }
 
     public Task<PagedResult<SubscriptionDto>> HistoryAsync(Guid userId, int page, int pageSize, CancellationToken ct) =>
@@ -132,7 +133,7 @@ public sealed class SubscriptionService(
         var sub = await db.Subscriptions.Include(s => s.Plan).FirstOrDefaultAsync(s => s.Id == subscriptionId && s.UserId == userId, ct)
             ?? throw new NotFoundException("Suscripción no encontrada.");
         await CancelCoreAsync(sub, ct);
-        return ToDto(sub);
+        return mapper.Map<SubscriptionDto>(sub);
     }
 
     // ---------------- administración ----------------
@@ -176,7 +177,7 @@ public sealed class SubscriptionService(
         var sub = await db.Subscriptions.Include(s => s.Plan).FirstOrDefaultAsync(s => s.Id == subscriptionId, ct) ?? throw new NotFoundException("Suscripción no encontrada.");
         audit.Log("subscription.admin-cancel", nameof(Subscription), sub.Id.ToString());
         await CancelCoreAsync(sub, ct);
-        return ToDto(sub);
+        return mapper.Map<SubscriptionDto>(sub);
     }
 
     // ---------------- núcleo ----------------
@@ -190,7 +191,7 @@ public sealed class SubscriptionService(
         db.Subscriptions.Add(sub);
         db.Payments.Add(NewPayment(sub, PaymentStatus.Pending, simulated: true, provider: payments.Name));
         await db.SaveChangesAsync(ct);
-        return ToDto(sub);
+        return mapper.Map<SubscriptionDto>(sub);
     }
 
     private Payment NewPayment(Subscription sub, PaymentStatus status, bool simulated, string provider) => new()
@@ -221,7 +222,7 @@ public sealed class SubscriptionService(
             await db.SaveChangesAsync(ct);
 
             await enforcer.EnforceAsync(sub.UserId, ct); // por si un cambio administrativo reduce límites
-            return ToDto(sub);
+            return mapper.Map<SubscriptionDto>(sub);
         }, ct);
 
     private async Task CancelCoreAsync(Subscription sub, CancellationToken ct)
@@ -250,8 +251,6 @@ public sealed class SubscriptionService(
     private static IQueryable<PaymentDto> ProjectPayments(IQueryable<Payment> q) => q.Select(p => new PaymentDto(
         p.Id, p.UserId, p.SubscriptionId, p.Amount, p.Currency, p.Status, p.IsSimulated, p.Provider, p.ExternalReference, p.CreatedAt, p.PaidAt));
 
-    private static SubscriptionDto ToDto(Subscription s) => new(s.Id, s.UserId, s.Plan.Code, s.Plan.Name, s.Plan.MonthlyPrice, s.Status,
-        s.StartsAt, s.EndsAt, s.AutoRenew, s.CancelledAt, s.PaymentMode, s.CreatedAt);
 }
 
 /// <summary>Ajusta publicaciones y destacados a los límites del plan vigente, sin borrar vehículos ni fotografías.</summary>

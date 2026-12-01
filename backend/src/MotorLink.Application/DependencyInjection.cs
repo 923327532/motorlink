@@ -1,4 +1,6 @@
+using AutoMapper;
 using Microsoft.Extensions.DependencyInjection;
+using MotorLink.Application.Mapping;
 using MotorLink.Application.Admin;
 using MotorLink.Application.Auth;
 using MotorLink.Application.Catalogs;
@@ -17,6 +19,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
+
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
 

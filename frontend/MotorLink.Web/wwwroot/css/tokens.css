@@ -22,6 +22,10 @@
     --ml-bg: #F5F7FB;
     --ml-surface: #FFFFFF;
     --ml-surface-2: #F8FAFD;
+    --ml-surface-raised: #FFFFFF;
+    --ml-surface-sunken: #F1F4F9;
+    --ml-field: #FFFFFF;
+    --ml-field-hover: #F8FAFD;
     --ml-border: #E3E8F1;
     --ml-border-strong: #CDD5E3;
 
@@ -92,6 +96,7 @@
     /* Superficies translúcidas (cabeceras con desenfoque) */
     --ml-glass: rgba(255, 255, 255, .78);
     --ml-glass-border: rgba(227, 232, 241, .8);
+    --ml-backdrop: rgba(10, 16, 36, .34);
 
     /* Layout */
     --ml-container: 1240px;
@@ -127,6 +132,10 @@
     --ml-bg: #070B17;
     --ml-surface: #0F1629;
     --ml-surface-2: #131C33;
+    --ml-surface-raised: #17213A;
+    --ml-surface-sunken: #0A1020;
+    --ml-field: #111B31;
+    --ml-field-hover: #16223C;
     --ml-border: #1E2942;
     --ml-border-strong: #2B3956;
 
@@ -152,6 +161,7 @@
     --ml-focus: 0 0 0 3px rgba(76, 125, 255, .45);
     --ml-glass: rgba(10, 15, 30, .72);
     --ml-glass-border: rgba(43, 57, 86, .7);
+    --ml-backdrop: rgba(1, 5, 16, .68);
 
     --bs-body-color: var(--ml-text);
     --bs-body-bg: var(--ml-bg);
