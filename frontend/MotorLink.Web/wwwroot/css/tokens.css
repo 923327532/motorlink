@@ -2,36 +2,59 @@
    MotorLink · Design tokens
    ÚNICO lugar donde se definen colores, tipografía, espaciados, radios y sombras.
    Cualquier componente debe usar estas variables, nunca valores literales.
+   Tema claro en :root y tema oscuro en [data-theme="dark"] (ver js/theme-init.js).
    ========================================================================== */
 :root {
+    color-scheme: light;
+
     /* Marca */
-    --ml-navy: #0F172A;
-    --ml-navy-soft: #1E293B;
-    --ml-blue: #2563EB;
-    --ml-blue-dark: #1D4ED8;
-    --ml-blue-soft: #EFF6FF;
+    --ml-navy: #0A1024;
+    --ml-navy-soft: #141C36;
+    --ml-blue: #1E5EFF;
+    --ml-blue-dark: #1546D6;
+    --ml-blue-soft: #EDF2FF;
+    --ml-blue-border: #C7D6FF;
+    --ml-violet: #7A5CFF;
+    --ml-accent: #FF6B2C;            /* naranja de acento: energía, "para trabajar", llamadas a la acción secundarias */
+    --ml-accent-dark: #E5541A;
+    --ml-accent-soft: #FFF1EA;
     --ml-white: #FFFFFF;
-    --ml-bg: #F8FAFC;
+    --ml-bg: #F5F7FB;
     --ml-surface: #FFFFFF;
-    --ml-border: #E2E8F0;
-    --ml-border-strong: #CBD5E1;
+    --ml-surface-2: #F8FAFD;
+    --ml-border: #E3E8F1;
+    --ml-border-strong: #CDD5E3;
+
+    /* Degradados */
+    --ml-grad-brand: linear-gradient(135deg, var(--ml-blue) 0%, var(--ml-violet) 100%);
+    --ml-grad-accent: linear-gradient(135deg, #FF8A3D 0%, var(--ml-accent) 55%, #FF4D6D 100%);
+    --ml-grad-dark: radial-gradient(1200px 600px at 85% -10%, rgba(122, 92, 255, .35), transparent 60%),
+                    radial-gradient(900px 500px at -10% 110%, rgba(30, 94, 255, .35), transparent 60%),
+                    linear-gradient(160deg, #0A1024 0%, #0D1533 55%, #0A1024 100%);
 
     /* Texto */
     --ml-text: #0F172A;
-    --ml-text-muted: #64748B;
-    --ml-text-on-dark: #E2E8F0;
+    --ml-heading: #0A1024;
+    --ml-text-soft: #334155;
+    --ml-text-muted: #5B6880;
+    --ml-text-subtle: #94A3B8;
+    --ml-text-on-dark: #DCE3F0;
 
     /* Estados */
     --ml-success: #15803D;
     --ml-success-soft: #DCFCE7;
+    --ml-success-border: #86EFAC;
     --ml-danger: #DC2626;
     --ml-danger-soft: #FEE2E2;
     --ml-warning: #B45309;
     --ml-warning-soft: #FEF3C7;
     --ml-info-soft: var(--ml-blue-soft);
+    --ml-row-hover: #F7F9FE;
+    --ml-skeleton-hi: #EEF2F7;
 
     /* Tipografía */
     --ml-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --ml-font-display: "Plus Jakarta Sans", var(--ml-font);
     --ml-fs-xs: .75rem;
     --ml-fs-sm: .875rem;
     --ml-fs-base: 1rem;
@@ -39,7 +62,7 @@
     --ml-fs-xl: 1.375rem;
     --ml-fs-2xl: 1.75rem;
     --ml-fs-3xl: 2.25rem;
-    --ml-fs-hero: clamp(2rem, 4.5vw, 3.25rem);
+    --ml-fs-hero: clamp(2.25rem, 5vw, 3.75rem);
     --ml-lh: 1.55;
 
     /* Espaciado */
@@ -51,22 +74,29 @@
     --ml-space-6: 2rem;
     --ml-space-7: 3rem;
     --ml-space-8: 4.5rem;
+    --ml-space-9: 6rem;
 
     /* Forma */
-    --ml-radius-sm: 6px;
-    --ml-radius: 10px;
-    --ml-radius-lg: 14px;
+    --ml-radius-sm: 8px;
+    --ml-radius: 12px;
+    --ml-radius-lg: 18px;
+    --ml-radius-xl: 26px;
     --ml-radius-pill: 999px;
-    --ml-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06);
-    --ml-shadow: 0 4px 14px rgba(15, 23, 42, .08);
-    --ml-shadow-lg: 0 12px 32px rgba(15, 23, 42, .14);
-    --ml-focus: 0 0 0 3px rgba(37, 99, 235, .35);
-    --ml-transition: .15s ease;
+    --ml-shadow-sm: 0 1px 2px rgba(10, 16, 36, .05), 0 1px 3px rgba(10, 16, 36, .04);
+    --ml-shadow: 0 6px 20px -4px rgba(10, 16, 36, .10), 0 2px 6px rgba(10, 16, 36, .04);
+    --ml-shadow-lg: 0 24px 48px -12px rgba(10, 16, 36, .22);
+    --ml-shadow-glow: 0 10px 30px -6px rgba(30, 94, 255, .45);
+    --ml-focus: 0 0 0 3px rgba(30, 94, 255, .35);
+    --ml-transition: .2s cubic-bezier(.2, .7, .2, 1);
+
+    /* Superficies translúcidas (cabeceras con desenfoque) */
+    --ml-glass: rgba(255, 255, 255, .78);
+    --ml-glass-border: rgba(227, 232, 241, .8);
 
     /* Layout */
-    --ml-container: 1200px;
+    --ml-container: 1240px;
     --ml-sidebar-w: 264px;
-    --ml-header-h: 68px;
+    --ml-header-h: 70px;
     --ml-card-img-ratio: 4 / 3;
 
     /* Puente con Bootstrap 5 */
@@ -74,12 +104,61 @@
     --bs-body-color: var(--ml-text);
     --bs-body-bg: var(--ml-bg);
     --bs-primary: var(--ml-blue);
-    --bs-primary-rgb: 37, 99, 235;
+    --bs-primary-rgb: 30, 94, 255;
     --bs-link-color: var(--ml-blue);
+    --bs-link-color-rgb: 30, 94, 255;
     --bs-link-hover-color: var(--ml-blue-dark);
     --bs-border-color: var(--ml-border);
     --bs-border-radius: var(--ml-radius);
     --bs-secondary-color: var(--ml-text-muted);
     --bs-success: var(--ml-success);
     --bs-danger: var(--ml-danger);
+}
+
+/* ---------- Tema oscuro ---------- */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ml-blue: #4C7DFF;
+    --ml-blue-dark: #3A6BF0;
+    --ml-blue-soft: rgba(76, 125, 255, .14);
+    --ml-blue-border: rgba(76, 125, 255, .38);
+    --ml-accent-soft: rgba(255, 107, 44, .15);
+    --ml-bg: #070B17;
+    --ml-surface: #0F1629;
+    --ml-surface-2: #131C33;
+    --ml-border: #1E2942;
+    --ml-border-strong: #2B3956;
+
+    --ml-text: #E3E8F3;
+    --ml-heading: #F6F8FC;
+    --ml-text-soft: #C3CCDD;
+    --ml-text-muted: #93A0B8;
+    --ml-text-subtle: #66738C;
+
+    --ml-success: #4ADE80;
+    --ml-success-soft: rgba(74, 222, 128, .13);
+    --ml-success-border: rgba(74, 222, 128, .35);
+    --ml-danger: #F87171;
+    --ml-danger-soft: rgba(248, 113, 113, .14);
+    --ml-warning: #FBBF24;
+    --ml-warning-soft: rgba(251, 191, 36, .14);
+    --ml-row-hover: #121B31;
+    --ml-skeleton-hi: #1A2440;
+
+    --ml-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+    --ml-shadow: 0 8px 24px -6px rgba(0, 0, 0, .55);
+    --ml-shadow-lg: 0 28px 56px -12px rgba(0, 0, 0, .7);
+    --ml-focus: 0 0 0 3px rgba(76, 125, 255, .45);
+    --ml-glass: rgba(10, 15, 30, .72);
+    --ml-glass-border: rgba(43, 57, 86, .7);
+
+    --bs-body-color: var(--ml-text);
+    --bs-body-bg: var(--ml-bg);
+    --bs-primary-rgb: 76, 125, 255;
+    --bs-link-color-rgb: 76, 125, 255;
+    --bs-border-color: var(--ml-border);
+    --bs-secondary-color: var(--ml-text-muted);
+    --bs-tertiary-bg: var(--ml-surface-2);
+    --bs-secondary-bg: var(--ml-surface-2);
 }

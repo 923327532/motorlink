@@ -11,9 +11,9 @@
         <div class="listing-card__tags">
             @foreach (var o in ops)
             {
-                <span class="ml-badge @(o == "WORK_RENT" ? "ml-badge--dark" : "")">@Ui.Operation(o)</span>
+                <span class="ml-badge ml-badge--op ml-badge--op-@o.ToLowerInvariant()">@Ui.Operation(o)</span>
             }
-            @if (Model.IsFeatured) { <span class="ml-badge ml-badge--info">Destacada</span> }
+            @if (Model.IsFeatured) { <span class="ml-badge ml-badge--featured"><i data-lucide="sparkles" class="icon--sm"></i>Destacada</span> }
             @if (!Model.IsAvailable) { <span class="ml-badge ml-badge--warning">@Ui.ListingStatus(Model.Status)</span> }
         </div>
         <button type="button" class="listing-card__fav" data-favorite="@Model.Id" aria-pressed="@(fav ? "true" : "false")"

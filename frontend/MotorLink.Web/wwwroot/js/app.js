@@ -13,8 +13,11 @@ import { initListingActions } from './features/listing-actions.js';
 import { initCharts } from './features/charts.js';
 import { initNotifications } from './features/notifications.js';
 import { initWizard } from './features/wizard.js';
+import { initTheme } from './ui/theme.js';
+import { initReveal } from './ui/reveal.js';
 
 function start() {
+    initTheme();
     initToasts();
     initConfirm();
     initLoading();
@@ -29,6 +32,7 @@ function start() {
     initNotifications();
     initWizard();
     initIcons();
+    initReveal();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

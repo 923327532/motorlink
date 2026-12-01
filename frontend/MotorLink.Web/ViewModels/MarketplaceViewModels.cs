@@ -6,7 +6,8 @@ public sealed record CategoryTile(string Label, string Icon, int? TypeId, int Co
 
 public sealed record HomeViewModel(
     IReadOnlyList<ListingSummary> Featured, IReadOnlyList<ListingSummary> Work, IReadOnlyList<ListingSummary> Latest, IReadOnlyList<PlanInfo> Plans,
-    IReadOnlyList<VehicleTypeDto> Types, IReadOnlyList<DepartmentDto> Departments, IReadOnlyList<CategoryTile> Categories, IReadOnlySet<Guid> Favorites);
+    IReadOnlyList<VehicleTypeDto> Types, IReadOnlyList<DepartmentDto> Departments, IReadOnlyList<CategoryTile> Categories, IReadOnlySet<Guid> Favorites,
+    int TotalListings = 0, int WorkTotal = 0);
 
 /// <summary>Parámetros del buscador. Los nombres coinciden con los de la API para poder reenviarlos tal cual.</summary>
 public sealed class MarketplaceQuery

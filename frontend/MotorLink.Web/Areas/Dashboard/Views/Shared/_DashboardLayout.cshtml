@@ -40,6 +40,7 @@
                 <h1 class="truncate">@(ViewData["Title"] ?? "Mi panel")</h1>
                 <div class="spacer"></div>
                 <a class="btn btn-primary d-none d-sm-inline-flex" href="/panel/publish"><i data-lucide="plus"></i>Publicar vehículo</a>
+                <partial name="_ThemeToggle" />
                 @await Component.InvokeAsync("NotificationBell")
                 <div class="dropdown">
                     <button class="btn btn-light d-flex align-items-center gap-2 p-1 pe-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de tu cuenta">
