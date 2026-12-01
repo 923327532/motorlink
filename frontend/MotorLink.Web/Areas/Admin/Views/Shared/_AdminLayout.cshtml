@@ -35,6 +35,7 @@
                 <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#app-menu" aria-controls="app-menu" aria-label="Abrir menú"><i data-lucide="menu"></i></button>
                 <h1 class="truncate">@(ViewData["Title"] ?? "Administración")</h1>
                 <div class="spacer"></div>
+                <partial name="_ThemeToggle" />
                 <span class="ml-badge ml-badge--dark d-none d-sm-inline-flex">ADMIN</span>
                 <span class="avatar" aria-hidden="true">@Ui.Initials(User.Identity?.Name)</span>
             </header>

@@ -39,7 +39,9 @@ public sealed class HomeController(IListingsApi listings, ICatalogApi catalogs, 
         var latest = recent.Where(l => !l.IsFeatured).OrderByDescending(l => l.PublishedAt).Take(8).ToList();
 
         return View(new HomeViewModel(featured, workTask.Result.Success ? workTask.Result.Value!.Items : [], latest,
-            plansTask.Result.Success ? plansTask.Result.Value! : [], types, depsTask.Result, counts, favTask.Result));
+            plansTask.Result.Success ? plansTask.Result.Value! : [], types, depsTask.Result, counts, favTask.Result,
+            recentTask.Result.Success ? recentTask.Result.Value!.TotalCount : 0,
+            workTask.Result.Success ? workTask.Result.Value!.TotalCount : 0));
     }
 
     [HttpGet("terminos")]

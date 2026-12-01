@@ -2,24 +2,62 @@
 @{
     ViewData["Title"] = "";
     var depUrl = "/vehiculos";
+    var showcase = Model.Featured.FirstOrDefault() ?? Model.Latest.FirstOrDefault();
+    var showPrice = showcase is null ? null : Ui.Price(showcase.Operations);
 }
 
 <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__mesh" aria-hidden="true"></div>
+    <div class="hero__grid-lines" aria-hidden="true"></div>
     <div class="ml-container hero__inner">
-        <span class="eyebrow">Marketplace de vehículos</span>
-        <h1 id="hero-title">Tu próximo vehículo, tu próxima oportunidad.</h1>
-        <p class="hero__lead">Compra, vende o alquila autos, motos y vehículos comerciales. Negocia directo con el propietario o encuentra un vehículo para empezar a trabajar hoy.</p>
+        <div class="hero__layout">
+            <div class="hero__copy">
+                <span class="hero__pill"><span class="hero__pulse" aria-hidden="true"></span>Marketplace de vehículos en todo el Perú</span>
+                <h1 id="hero-title">Tu próximo vehículo, tu próxima oportunidad.</h1>
+                <p class="hero__lead">Compra, vende o alquila autos, motos y vehículos comerciales. Negocia directo con el propietario o encuentra un vehículo para empezar a trabajar hoy.</p>
+
+                <dl class="hero__stats">
+                    <div><dt>Vehículos publicados</dt><dd>@Ui.Number(Model.TotalListings)</dd></div>
+                    <div><dt>Listos para trabajar</dt><dd>@Ui.Number(Model.WorkTotal)</dd></div>
+                    <div><dt>Departamentos</dt><dd>@Model.Departments.Count</dd></div>
+                </dl>
+            </div>
+
+            @if (showcase is not null)
+            {
+                <div class="hero__visual" aria-hidden="true">
+                    <a class="showcase" href="/vehiculos/@showcase.Id" tabindex="-1">
+                        <div class="showcase__media">
+                            <img src="@Ui.Img(showcase.CoverUrl)" alt="" width="640" height="480" />
+                            @if (showcase.IsFeatured) { <span class="ml-badge ml-badge--glass"><i data-lucide="sparkles" class="icon--sm"></i>Destacada</span> }
+                        </div>
+                        <div class="showcase__body">
+                            <div>
+                                <strong>@showcase.Brand @showcase.Model @showcase.ModelYear</strong>
+                                <span><i data-lucide="map-pin" class="icon--sm"></i>@showcase.District, @showcase.Province</span>
+                            </div>
+                            @if (showPrice is not null)
+                            {
+                                <div class="showcase__price">@showPrice.Amount @if (showPrice.Suffix is not null) { <small>@showPrice.Suffix</small> }</div>
+                            }
+                        </div>
+                    </a>
+                    <div class="float-chip float-chip--a"><span class="float-chip__icon float-chip__icon--green"><i data-lucide="shield-check"></i></span><div><strong>Revisado</strong><small>por un moderador</small></div></div>
+                    <div class="float-chip float-chip--b"><span class="float-chip__icon float-chip__icon--orange"><i data-lucide="handshake"></i></span><div><strong>Negocia directo</strong><small>sin intermediarios</small></div></div>
+                </div>
+            }
+        </div>
 
         <form class="search-card" method="get" action="@depUrl" role="search" aria-label="Buscar vehículos">
             <div class="segmented" role="radiogroup" aria-label="Modalidad">
-                <input type="radio" name="operation" id="op-sale" value="SALE" checked /><label for="op-sale">Comprar</label>
-                <input type="radio" name="operation" id="op-rent" value="RENT" /><label for="op-rent">Alquilar</label>
-                <input type="radio" name="operation" id="op-work" value="WORK_RENT" /><label for="op-work">Trabajar</label>
+                <input type="radio" name="operation" id="op-sale" value="SALE" checked /><label for="op-sale"><i data-lucide="key-round" class="icon--sm"></i>Comprar</label>
+                <input type="radio" name="operation" id="op-rent" value="RENT" /><label for="op-rent"><i data-lucide="calendar-days" class="icon--sm"></i>Alquilar</label>
+                <input type="radio" name="operation" id="op-work" value="WORK_RENT" /><label for="op-work"><i data-lucide="briefcase" class="icon--sm"></i>Trabajar</label>
             </div>
             <div class="search-card__grid">
                 <div>
                     <label for="home-q" class="form-label">¿Qué buscas?</label>
-                    <input id="home-q" name="q" class="form-control" type="search" placeholder="Marca, modelo o palabra clave" autocomplete="off" />
+                    <div class="input-icon"><i data-lucide="search"></i><input id="home-q" name="q" class="form-control" type="search" placeholder="Marca, modelo o palabra clave" autocomplete="off" /></div>
                 </div>
                 <div>
                     <label for="home-type" class="form-label">Tipo de vehículo</label>
@@ -35,23 +73,25 @@
                         @foreach (var d in Model.Departments) { <option value="@d.Id">@d.Name</option> }
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg"><i data-lucide="search"></i>Buscar vehículos</button>
+                <button type="submit" class="btn btn-primary btn-lg btn-glow"><i data-lucide="search"></i>Buscar vehículos</button>
             </div>
         </form>
     </div>
-    <span class="hero__credit">Ilustración propia de MotorLink</span>
 </section>
 
 <section class="ml-section ml-section--tight" aria-labelledby="cat-title">
     <div class="ml-container">
-        <div class="section-head"><div><h2 id="cat-title">Explora por categoría</h2></div></div>
-        <div class="category-grid">
+        <div class="section-head" data-reveal>
+            <div><span class="eyebrow">Categorías</span><h2 id="cat-title">Explora por categoría</h2></div>
+        </div>
+        <div class="category-grid" data-reveal data-reveal-stagger>
             @foreach (var c in Model.Categories)
             {
                 <a class="category-tile" href="@(c.TypeId is null ? "/vehiculos" : $"/vehiculos?vehicleTypeId={c.TypeId}")">
-                    <span class="stat__icon"><i data-lucide="@c.Icon"></i></span>
+                    <span class="category-tile__icon"><i data-lucide="@c.Icon"></i></span>
                     <strong>@c.Label</strong>
                     <span>@(c.Count == 1 ? "1 publicación" : $"{Ui.Number(c.Count)} publicaciones")</span>
+                    <i data-lucide="arrow-up-right" class="category-tile__arrow"></i>
                 </a>
             }
         </div>
@@ -60,9 +100,9 @@
 
 <section class="ml-section ml-section--white" aria-labelledby="feat-title">
     <div class="ml-container">
-        <div class="section-head">
-            <div><h2 id="feat-title">Publicaciones destacadas</h2><p>Vehículos promocionados por sus propietarios.</p></div>
-            <a class="btn btn-light" href="/vehiculos">Ver todos</a>
+        <div class="section-head" data-reveal>
+            <div><span class="eyebrow">Selección</span><h2 id="feat-title">Publicaciones destacadas</h2><p>Vehículos promocionados por sus propietarios.</p></div>
+            <a class="btn btn-light btn-arrow" href="/vehiculos">Ver todos<i data-lucide="arrow-right"></i></a>
         </div>
         @if (Model.Featured.Count == 0)
         {
@@ -70,7 +110,7 @@
         }
         else
         {
-            <div class="listing-grid">
+            <div class="listing-grid" data-reveal data-reveal-stagger>
                 @foreach (var l in Model.Featured) { @await Component.InvokeAsync("ListingCard", new { listing = l, isFavorite = Model.Favorites.Contains(l.Id) }) }
             </div>
         }
@@ -79,13 +119,18 @@
 
 <section class="ml-section" aria-labelledby="work-title">
     <div class="ml-container">
-        <div class="work-band">
+        <div class="work-band" data-reveal>
             <div class="row g-0">
                 <div class="col-lg-5 work-band__intro d-flex flex-column justify-content-center">
-                    <span class="eyebrow text-info">Para conductores</span>
+                    <span class="eyebrow eyebrow--accent">Para conductores</span>
                     <h2 id="work-title" class="mt-2">Empieza a trabajar con un vehículo listo</h2>
                     <p>Alquila por día, semana o mes autos para taxi, delivery, reparto o carga. Cada publicación detalla tarifa, garantía, turno, licencia requerida y quién asume combustible y mantenimiento.</p>
-                    <div><a class="btn btn-primary" href="/vehiculos?operation=WORK_RENT">Ver vehículos para trabajar</a></div>
+                    <ul class="work-band__perks">
+                        <li><i data-lucide="car-taxi-front"></i>Taxi</li>
+                        <li><i data-lucide="bike"></i>Delivery</li>
+                        <li><i data-lucide="truck"></i>Carga</li>
+                    </ul>
+                    <div><a class="btn btn-accent" href="/vehiculos?operation=WORK_RENT">Ver vehículos para trabajar<i data-lucide="arrow-right"></i></a></div>
                 </div>
                 <div class="col-lg-7 work-band__list">
                     @if (Model.Work.Count == 0)
@@ -97,7 +142,7 @@
                         var p = Ui.Price(l.Operations, "WORK_RENT");
                         <a class="work-item" href="/vehiculos/@l.Id">
                             <img src="@Ui.Img(l.CoverUrl)" alt="" loading="lazy" width="88" height="66" />
-                            <div><strong>@l.Brand @l.Model @l.ModelYear</strong><small>@l.District, @l.Province</small></div>
+                            <div><strong>@l.Brand @l.Model @l.ModelYear</strong><small><i data-lucide="map-pin" class="icon--sm"></i>@l.District, @l.Province</small></div>
                             <div class="price">@p?.Amount <small>@p?.Suffix</small></div>
                         </a>
                     }
@@ -109,9 +154,9 @@
 
 <section class="ml-section ml-section--white" aria-labelledby="latest-title">
     <div class="ml-container">
-        <div class="section-head">
-            <div><h2 id="latest-title">Últimas publicaciones</h2><p>Recién publicados y aprobados.</p></div>
-            <a class="btn btn-light" href="/vehiculos">Explorar</a>
+        <div class="section-head" data-reveal>
+            <div><span class="eyebrow">Novedades</span><h2 id="latest-title">Últimas publicaciones</h2><p>Recién publicados y aprobados.</p></div>
+            <a class="btn btn-light btn-arrow" href="/vehiculos">Explorar<i data-lucide="arrow-right"></i></a>
         </div>
         @if (Model.Latest.Count == 0 && Model.Featured.Count == 0)
         {
@@ -119,7 +164,7 @@
         }
         else
         {
-            <div class="listing-grid">
+            <div class="listing-grid" data-reveal data-reveal-stagger>
                 @foreach (var l in Model.Latest) { @await Component.InvokeAsync("ListingCard", new { listing = l, isFavorite = Model.Favorites.Contains(l.Id) }) }
             </div>
         }
@@ -128,26 +173,43 @@
 
 <section class="ml-section" aria-labelledby="how-title">
     <div class="ml-container">
-        <div class="section-head"><div><h2 id="how-title">Cómo funciona</h2><p>Conectamos a compradores, arrendatarios y propietarios. El pago y la entrega se acuerdan directamente entre las partes.</p></div></div>
-        <div class="steps">
-            <div class="step"><div class="step__n">1</div><h3>Publica</h3><p class="text-muted mb-0">Registra tu vehículo, sube fotos y elige si lo vendes, alquilas o lo ofreces para trabajar. Un moderador revisa la publicación antes de mostrarla.</p></div>
-            <div class="step"><div class="step__n">2</div><h3>Contacta</h3><p class="text-muted mb-0">Escribe por WhatsApp al anunciante o guarda el vehículo en favoritos para decidir después.</p></div>
-            <div class="step"><div class="step__n">3</div><h3>Negocia</h3><p class="text-muted mb-0">Envía una propuesta de precio y recibe contrapropuestas. Cuando ambas partes aceptan, queda registrado el precio acordado.</p></div>
+        <div class="section-head section-head--center" data-reveal>
+            <div><span class="eyebrow">Simple y seguro</span><h2 id="how-title">Cómo funciona</h2><p>Conectamos a compradores, arrendatarios y propietarios. El pago y la entrega se acuerdan directamente entre las partes.</p></div>
+        </div>
+        <div class="steps" data-reveal data-reveal-stagger>
+            <div class="step"><div class="step__icon"><i data-lucide="upload-cloud"></i></div><span class="step__n">01</span><h3>Publica</h3><p class="text-muted mb-0">Registra tu vehículo, sube fotos y elige si lo vendes, alquilas o lo ofreces para trabajar. Un moderador revisa la publicación antes de mostrarla.</p></div>
+            <div class="step"><div class="step__icon"><i data-lucide="message-circle"></i></div><span class="step__n">02</span><h3>Contacta</h3><p class="text-muted mb-0">Escribe por WhatsApp al anunciante o guarda el vehículo en favoritos para decidir después.</p></div>
+            <div class="step"><div class="step__icon"><i data-lucide="handshake"></i></div><span class="step__n">03</span><h3>Negocia</h3><p class="text-muted mb-0">Envía una propuesta de precio y recibe contrapropuestas. Cuando ambas partes aceptan, queda registrado el precio acordado.</p></div>
         </div>
     </div>
 </section>
 
 <section class="ml-section ml-section--white" aria-labelledby="plans-title">
     <div class="ml-container">
-        <div class="section-head">
-            <div><h2 id="plans-title">Planes para publicar más y vender mejor</h2><p>Todos los planes permiten buscar, guardar favoritos, negociar y contactar propietarios.</p></div>
-            <a class="btn btn-light" href="/planes">Comparar planes</a>
+        <div class="section-head" data-reveal>
+            <div><span class="eyebrow">Planes</span><h2 id="plans-title">Planes para publicar más y vender mejor</h2><p>Todos los planes permiten buscar, guardar favoritos, negociar y contactar propietarios.</p></div>
+            <a class="btn btn-light btn-arrow" href="/planes">Comparar planes<i data-lucide="arrow-right"></i></a>
         </div>
-        <div class="row g-3">
+        <div class="row g-3" data-reveal data-reveal-stagger>
             @foreach (var p in Model.Plans)
             {
                 <div class="col-sm-6 col-lg"><partial name="_PlanCard" model="p" view-data='new ViewDataDictionary(ViewData) { ["Compact"] = true }' /></div>
             }
+        </div>
+    </div>
+</section>
+
+<section class="ml-section ml-section--tight" aria-labelledby="cta-title">
+    <div class="ml-container">
+        <div class="cta-band" data-reveal>
+            <div>
+                <h2 id="cta-title">¿Tienes un vehículo sin usar?</h2>
+                <p>Publícalo gratis en minutos y recibe propuestas de compradores y conductores de todo el Perú.</p>
+            </div>
+            <div class="cta-band__actions">
+                <a class="btn btn-light btn-lg" href="/panel/publish"><i data-lucide="plus"></i>Publicar vehículo</a>
+                <a class="btn btn-outline-light btn-lg" href="/planes">Ver planes</a>
+            </div>
         </div>
     </div>
 </section>
