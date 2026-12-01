@@ -48,6 +48,8 @@ services:
       # Pagos de DEMOSTRACIÓN (no cobran dinero). Mantener en false hasta integrar una pasarela real.
       Billing__DemoPaymentsEnabled: ${BILLING_DEMO_PAYMENTS:-false}
       Maintenance__IntervalMinutes: ${MAINTENANCE_INTERVAL_MINUTES:-10}
+      RateLimiting__AuthPermitLimit: ${AUTH_PERMIT_LIMIT:-10}
+      RateLimiting__PublicWritePermitLimit: ${PUBLIC_WRITE_PERMIT_LIMIT:-60}
       # El salto web -> API ocurre dentro de la red privada de Docker; TLS se termina en el proxy inverso delante de "web".
       Security__RequireHttps: "false"
     volumes:
