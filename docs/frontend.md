@@ -62,3 +62,9 @@ Las pruebas E2E usan Chrome real (`CHROME_PATH`) contra API y web levantadas con
 ## Licencias de terceros
 
 Inter (SIL OFL), Lucide (ISC), Chart.js (MIT), Bootstrap (MIT), jQuery y jQuery Validation (MIT). La ilustración del hero es propia.
+
+## Créditos de imágenes decorativas
+
+- `cat-pickup.png`: Toyota Tacoma (2009), Wikimedia Commons, dominio público (recorte del fondo).
+- `cat-truck.png`: Hino Profia FR Cargo, Wikimedia Commons, CC0 (recorte del fondo).
+- `cat-car.png`, `cat-moto.png`, `cat-van.png`, `car-*.png`, `hero-*.png`: imágenes generadas para la demostración.

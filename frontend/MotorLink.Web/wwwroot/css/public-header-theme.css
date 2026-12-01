@@ -1,0 +1,58 @@
+/* MotorLink · cabecera pública según tema.
+   Se carga al final para mantener la jerarquía visual incluso con CSS previo en caché. */
+
+html[data-theme="light"] .site-header {
+    background: var(--ml-glass) !important;
+    border-bottom-color: var(--ml-glass-border) !important;
+    box-shadow: 0 8px 28px rgba(10, 16, 36, .06) !important;
+}
+
+html[data-theme="light"] .site-header .brand,
+html[data-theme="light"] .site-header .brand:hover { color: var(--ml-heading) !important; }
+
+html[data-theme="light"] .site-header .site-nav a { color: var(--ml-text-muted) !important; }
+html[data-theme="light"] .site-header .site-nav a:hover,
+html[data-theme="light"] .site-header .site-nav a.is-active {
+    color: var(--ml-blue) !important;
+    background: var(--ml-blue-soft) !important;
+}
+
+html[data-theme="light"] .site-header .btn-ghost {
+    --bs-btn-color: var(--ml-blue);
+    --bs-btn-hover-color: var(--ml-blue-dark);
+    --bs-btn-hover-bg: var(--ml-blue-soft);
+}
+
+html[data-theme="light"] .site-header .icon-btn {
+    background: var(--ml-surface) !important;
+    border-color: var(--ml-border) !important;
+    color: var(--ml-text-muted) !important;
+}
+
+html[data-theme="dark"] .site-header {
+    background: rgba(8, 18, 42, .96) !important;
+    border-bottom-color: rgba(148, 163, 184, .16) !important;
+    box-shadow: 0 8px 28px rgba(2, 6, 23, .28) !important;
+}
+
+html[data-theme="dark"] .site-header .brand,
+html[data-theme="dark"] .site-header .brand:hover { color: var(--ml-white) !important; }
+
+html[data-theme="dark"] .site-header .site-nav a { color: #C7D2E6 !important; }
+html[data-theme="dark"] .site-header .site-nav a:hover,
+html[data-theme="dark"] .site-header .site-nav a.is-active {
+    color: var(--ml-white) !important;
+    background: rgba(76, 125, 255, .2) !important;
+}
+
+html[data-theme="dark"] .site-header .btn-ghost {
+    --bs-btn-color: #E2E8F0;
+    --bs-btn-hover-color: var(--ml-white);
+    --bs-btn-hover-bg: rgba(255, 255, 255, .08);
+}
+
+html[data-theme="dark"] .site-header .icon-btn {
+    background: rgba(255, 255, 255, .06) !important;
+    border-color: rgba(255, 255, 255, .14) !important;
+    color: #D8E1F0 !important;
+}
