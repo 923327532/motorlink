@@ -10,6 +10,17 @@ public static class PhotoGenerator
 {
     public static byte[] Create(string kind, Color body, int variant, string caption)
     {
+        var asset = kind switch
+        {
+            "sedan" or "hatch" => "sedan.png",
+            "suv" => "suv.png",
+            "pickup" or "van" or "truck" => "commercial.png",
+            "moto" or "mototaxi" => "moto.png",
+            _ => "sedan.png"
+        };
+        var path = Path.Combine(AppContext.BaseDirectory, "Assets", asset);
+        if (File.Exists(path)) return File.ReadAllBytes(path);
+
         const int W = 960, H = 720;
         using var bmp = new Bitmap(W, H);
         using var g = Graphics.FromImage(bmp);
