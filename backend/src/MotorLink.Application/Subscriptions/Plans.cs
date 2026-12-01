@@ -1,3 +1,4 @@
+using AutoMapper;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using MotorLink.Application.Common;
@@ -17,8 +18,6 @@ public sealed record PlanDto(
     int MaxFeaturedListings, bool HasAdvancedStats, bool HasBusinessProfile, bool CanExportReports,
     bool HasPrioritySupport, int SortOrder, bool IsActive)
 {
-    public static PlanDto From(Plan p) => new(p.Id, p.Code, p.Name, p.MonthlyPrice, p.MaxActiveListings, p.MaxPhotosPerVehicle,
-        p.MaxFeaturedListings, p.HasAdvancedStats, p.HasBusinessProfile, p.CanExportReports, p.HasPrioritySupport, p.SortOrder, p.IsActive);
 }
 
 public sealed record PlanRequest(
@@ -40,13 +39,13 @@ public interface IPlanService
     Task DeleteAsync(int id, CancellationToken ct);
 }
 
-public sealed class PlanService(IApplicationDbContext db, IAuditService audit) : IPlanService
+public sealed class PlanService(IApplicationDbContext db, IAuditService audit, IMapper mapper) : IPlanService
 {
     public async Task<IReadOnlyList<PlanDto>> ListActiveAsync(CancellationToken ct) =>
-        (await db.Plans.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.SortOrder).ThenBy(p => p.MonthlyPrice).ToListAsync(ct)).Select(PlanDto.From).ToList();
+        (await db.Plans.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.SortOrder).ThenBy(p => p.MonthlyPrice).ToListAsync(ct)).Select(mapper.Map<PlanDto>).ToList();
 
     public async Task<IReadOnlyList<PlanDto>> ListAllAsync(CancellationToken ct) =>
-        (await db.Plans.AsNoTracking().OrderBy(p => p.SortOrder).ThenBy(p => p.MonthlyPrice).ToListAsync(ct)).Select(PlanDto.From).ToList();
+        (await db.Plans.AsNoTracking().OrderBy(p => p.SortOrder).ThenBy(p => p.MonthlyPrice).ToListAsync(ct)).Select(mapper.Map<PlanDto>).ToList();
 
     public async Task<PlanDto> UpsertAsync(int? id, PlanRequest r, CancellationToken ct)
     {
@@ -66,7 +65,7 @@ public sealed class PlanService(IApplicationDbContext db, IAuditService audit) :
 
         audit.Log(id is null ? "plan.create" : "plan.update", nameof(Plan), e.Id.ToString(), $"{e.Code} S/{e.MonthlyPrice}");
         await db.SaveChangesAsync(ct);
-        return PlanDto.From(e);
+        return mapper.Map<PlanDto>(e);
     }
 
     public async Task SetActiveAsync(int id, bool active, CancellationToken ct)

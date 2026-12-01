@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using AutoMapper;
 using MotorLink.Application.Abstractions;
 using MotorLink.Domain.Common;
 using MotorLink.Domain.Entities;
@@ -54,13 +55,13 @@ public interface IUserService
     Task<ProfileDto> UpdateProfileAsync(Guid userId, UpdateProfileRequest request, CancellationToken ct);
 }
 
-public sealed class UserService(IUserProfileRepository repository) : IUserService
+public sealed class UserService(IUserProfileRepository repository, IMapper mapper) : IUserService
 {
     public async Task<ProfileDto> GetProfileAsync(Guid userId, CancellationToken ct)
     {
         var user = await repository.GetUserWithProfilesAsync(userId, ct)
             ?? throw new NotFoundException("Usuario no encontrado.");
-        return Map(user);
+        return mapper.Map<ProfileDto>(user);
     }
 
     public async Task<ProfileDto> UpdateProfileAsync(Guid userId, UpdateProfileRequest request, CancellationToken ct)
@@ -94,18 +95,6 @@ public sealed class UserService(IUserProfileRepository repository) : IUserServic
 
         // El repositorio traduce violaciones de unicidad/FK (RUC duplicado, distrito inexistente) a ConflictException.
         await repository.SaveChangesAsync(ct);
-        return Map(user);
-    }
-
-    private static ProfileDto Map(ApplicationUser u)
-    {
-        var p = u.Profile;
-        var b = u.BusinessProfile is { IsDeleted: false } biz
-            ? new BusinessProfileDto(biz.BusinessName, biz.Ruc, biz.Description, biz.Website,
-                biz.PhoneNumber, biz.DistrictId, biz.Address, biz.IsVerified)
-            : null;
-        return new ProfileDto(u.Id, u.Email ?? string.Empty, p?.ProfileType ?? ProfileType.Personal,
-            p?.FirstName ?? string.Empty, p?.LastName ?? string.Empty, p?.PhoneNumber, p?.DocumentNumber,
-            p?.DistrictId, p?.Address, b);
+        return mapper.Map<ProfileDto>(user);
     }
 }
