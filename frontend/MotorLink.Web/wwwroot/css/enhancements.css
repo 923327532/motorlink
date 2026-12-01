@@ -77,7 +77,7 @@
 .auth-card .form-control { transition: box-shadow .25s, border-color .25s, background .25s; }
 .auth-card .form-control:focus { border-color: #5B7CFF; box-shadow: 0 0 0 4px rgba(91, 124, 255, .18); }
 .auth-card .form-control.is-filled:not(:focus):not(.input-validation-error) { border-color: rgba(22, 163, 74, .55); }
-.auth-aside { background-image: url("../images/demo/auth-suv.png"); background-size: cover; background-position: center; animation: pm-kenburns 22s ease-in-out infinite alternate; }
+.auth-aside { background-image: url("../images/demo/auth-suv.webp"); background-size: cover; background-position: center; animation: pm-kenburns 22s ease-in-out infinite alternate; }
 @keyframes pm-kenburns { from { background-size: 108%; } to { background-size: 122%; } }
 .auth-aside::after { background: linear-gradient(180deg, rgba(9, 14, 40, .35), rgba(9, 14, 40, .82)); }
 .auth-aside h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.02em; }

@@ -89,7 +89,7 @@ h1, h2 { font-weight: 800; }
 /* ---------- Hero adaptativo: día en claro, noche en oscuro ---------- */
 .hero { min-height: 690px; background: #F5F8FF; isolation: isolate; overflow: hidden; }
 .hero::before { content: ""; display: block; position: absolute; inset: 0; z-index: -3;
-    background: url("../images/demo/hero-vehicle-day.png") right center / auto 100% no-repeat;
+    background: url("../images/demo/hero-vehicle-day.webp") right center / auto 100% no-repeat;
     opacity: 1; }
 .hero::after { content: ""; display: block; position: absolute; inset: 0; z-index: -2;
     background: linear-gradient(90deg, #F7FAFF 0%, rgba(247, 250, 255, .98) 31%, rgba(247, 250, 255, .79) 47%, rgba(247, 250, 255, .20) 70%, rgba(247, 250, 255, .04) 100%); }
@@ -123,7 +123,7 @@ h1, h2 { font-weight: 800; }
 .hero .btn-outline-light { --bs-btn-color: #0A1D42; --bs-btn-border-color: rgba(30, 94, 255, .30); --bs-btn-hover-color: #174BC7; --bs-btn-hover-bg: rgba(255, 255, 255, .82); --bs-btn-hover-border-color: #1E5EFF; background: rgba(255, 255, 255, .46); }
 
 [data-theme="dark"] .hero { background: #091126; }
-[data-theme="dark"] .hero::before { background-image: url("../images/demo/hero-vehicle.png"); opacity: .96; }
+[data-theme="dark"] .hero::before { background-image: url("../images/demo/hero-vehicle.webp"); opacity: .96; }
 [data-theme="dark"] .hero::after { background: linear-gradient(90deg, #091126 0%, rgba(9, 17, 38, .98) 30%, rgba(9, 17, 38, .77) 48%, rgba(9, 17, 38, .20) 70%, rgba(9, 17, 38, .06) 100%); }
 [data-theme="dark"] .hero__mesh { background: radial-gradient(700px 420px at 78% 18%, rgba(122, 92, 255, .30), transparent 65%), radial-gradient(620px 420px at 12% 0%, rgba(30, 94, 255, .30), transparent 65%), linear-gradient(180deg, rgba(10, 16, 36, .20) 0%, rgba(11, 19, 48, .42) 100%); }
 [data-theme="dark"] .hero__grid-lines { opacity: .34; background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); }
@@ -292,7 +292,7 @@ h1, h2 { font-weight: 800; }
 
 /* ---------- Autenticación ---------- */
 .auth-shell { background: radial-gradient(700px 500px at 92% 0%, rgba(30, 94, 255, .06), transparent 65%), var(--ml-surface); }
-.auth-aside { background: #0A1024 url("../images/demo/auth-suv.png") center / cover no-repeat; }
+.auth-aside { background: #0A1024 url("../images/demo/auth-suv.webp") center / cover no-repeat; }
 .auth-aside::after { background: linear-gradient(180deg, rgba(6, 14, 35, .26), rgba(6, 14, 35, .82)), radial-gradient(500px 300px at 80% 20%, rgba(89, 70, 208, .30), transparent 70%); }
 .auth-main { position: relative; }
 .auth-card { max-width: 480px; padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid var(--ml-border); border-radius: var(--ml-radius-xl); background: var(--ml-surface); box-shadow: var(--ml-shadow-lg); }
