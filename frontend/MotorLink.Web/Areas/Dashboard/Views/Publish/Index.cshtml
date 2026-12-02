@@ -175,7 +175,7 @@
         <fieldset class="wizard-step card p-3 mb-3" data-step="5" hidden>
             <legend>Fotografías y envío</legend>
             <p><span data-photo-count>0</span> de @Model.Plan.Usage.MaxPhotosPerVehicle fotografías. JPEG, PNG o WebP, máximo 5 MB por imagen.</p>
-            <div class="photo-drop mb-3" data-dropzone><label class="form-label" for="photos">Selecciona o arrastra las fotografías</label><input class="form-control" id="photos" type="file" data-photo-input accept="image/jpeg,image/png,image/webp" multiple /></div>
+            <div class="photo-drop mb-3" data-dropzone><label class="form-label" for="photos">Selecciona o arrastra las fotografías</label><input class="form-control" id="photos" type="file" data-photo-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple /></div>
             <p data-photo-empty>Aún no agregaste fotografías.</p>
             <ul class="photo-grid" data-photo-grid aria-label="Fotografías del vehículo"></ul>
             <ul class="check-list" data-summary></ul>

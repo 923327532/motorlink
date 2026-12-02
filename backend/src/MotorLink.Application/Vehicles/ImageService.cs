@@ -69,7 +69,9 @@ public sealed class VehicleImageService(
         // 3) Contenido real por firma de bytes; debe coincidir con lo declarado.
         var detected = ImageSignature.Detect(buffer.GetBuffer().AsSpan(0, (int)Math.Min(buffer.Length, 16)));
         if (detected is null) throw BusinessValidationException.For("file", "Formato no permitido. Use JPEG, PNG o WebP.");
-        if (!string.Equals(detected, declaredContentType, StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrWhiteSpace(declaredContentType) &&
+            !string.Equals(declaredContentType, "application/octet-stream", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(detected, declaredContentType, StringComparison.OrdinalIgnoreCase))
             throw BusinessValidationException.For("file", "El contenido del archivo no coincide con su tipo declarado.");
 
         // 4) Subida al proveedor (fuera de la transacción de BD).

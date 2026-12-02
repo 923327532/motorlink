@@ -388,15 +388,25 @@ export function initWizard() {
 
     async function upload(files) {
         const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+        clearErrors(input.closest('fieldset'));
         for (const file of files) {
             if (state.images.length >= state.maxPhotos) { toast('warning', `Tu plan permite ${state.maxPhotos} fotografías por vehículo.`); break; }
-            if (!allowed.includes(file.type)) { toast('error', `«${file.name}»: solo se aceptan JPEG, PNG o WebP.`); continue; }
+            if (file.type && file.type !== 'application/octet-stream' && !allowed.includes(file.type)) {
+                setError(input, `«${file.name}»: solo se aceptan JPEG, PNG o WebP.`);
+                continue;
+            }
             if (file.size > 5 * 1024 * 1024) { toast('error', `«${file.name}»: supera el máximo de 5 MB.`); continue; }
             drop.classList.add('is-over');
             const fd = new FormData(); fd.append('file', file);
             const { ok, data } = await sendForm('POST', photoUrl(), fd);
             drop.classList.remove('is-over');
-            if (!ok) { toast('error', data?.message ?? `No se pudo subir «${file.name}».`); if (data?.code === 'MAX_PHOTOS_PER_VEHICLE') break; continue; }
+            if (!ok) {
+                const fileError = data?.errors?.file?.[0];
+                if (fileError) setError(input, `«${file.name}»: ${fileError}`);
+                else toast('error', data?.message ?? `No se pudo subir «${file.name}».`);
+                if (data?.code === 'MAX_PHOTOS_PER_VEHICLE') break;
+                continue;
+            }
             state.images.push(data.image);
             renderPhotos();
         }

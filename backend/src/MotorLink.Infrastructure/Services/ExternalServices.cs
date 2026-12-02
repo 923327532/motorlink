@@ -28,9 +28,16 @@ public sealed class CloudinaryImageStorage : IImageStorageService
 
     public async Task<StoredImage> UploadAsync(Stream content, string contentType, string folder, CancellationToken ct)
     {
+        var extension = contentType switch
+        {
+            "image/jpeg" => "jpg",
+            "image/png" => "png",
+            "image/webp" => "webp",
+            _ => throw new ArgumentException("Formato de imagen no admitido.", nameof(contentType))
+        };
         var result = await _cloudinary.UploadAsync(new ImageUploadParams
         {
-            File = new FileDescription("upload", content), Folder = folder, UniqueFilename = true, Overwrite = false
+            File = new FileDescription($"upload.{extension}", content), Folder = folder, UniqueFilename = true, Overwrite = false
         }, ct);
         if (result.Error is not null) throw new InvalidOperationException($"Cloudinary rechazó la imagen: {result.Error.Message}");
         return new StoredImage(result.SecureUrl.ToString(), result.PublicId);
