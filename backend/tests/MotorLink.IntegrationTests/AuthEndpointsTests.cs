@@ -221,7 +221,7 @@ public sealed class AuthEndpointsTests : IClassFixture<ApiFactory>
 
         var upd = await _client.SendAsync(Authed(HttpMethod.Put, "/api/v1/users/profile", a.AccessToken, new
         {
-            firstName = "Carla", lastName = "Ruiz", phoneNumber = "987654321", profileType = "BUSINESS",
+            firstName = "Carla", lastName = "Ruiz", phoneNumber = "51987654321", profileType = "BUSINESS",
             businessName = "Carla Motors", ruc = "20123456789", districtId = 150122
         }));
         Assert.Equal(HttpStatusCode.OK, upd.StatusCode);

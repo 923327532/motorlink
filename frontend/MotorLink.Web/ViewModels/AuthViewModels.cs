@@ -30,7 +30,7 @@ public sealed class RegisterViewModel : IValidatableObject
     [Required(ErrorMessage = "Ingresa tu correo electrónico."), EmailAddress(ErrorMessage = "El correo no tiene un formato válido."), Display(Name = "Correo electrónico")]
     public string Email { get; set; } = string.Empty;
 
-    [Phone(ErrorMessage = "El teléfono no es válido."), StringLength(20), Display(Name = "Teléfono")]
+    [RegularExpression(@"^\d{11}$", ErrorMessage = "El teléfono debe tener exactamente 11 dígitos."), Display(Name = "Teléfono")]
     public string? PhoneNumber { get; set; }
 
     [Required(ErrorMessage = "Crea una contraseña."), StringLength(128, MinimumLength = 8, ErrorMessage = "Mínimo 8 caracteres."), DataType(DataType.Password), Display(Name = "Contraseña")]

@@ -18,7 +18,7 @@ public sealed record RegisterRequest : IValidatableObject
     [Required, StringLength(100, MinimumLength = 1)]
     public string LastName { get; init; } = string.Empty;
 
-    [Phone, StringLength(20)]
+    [RegularExpression(@"^\d{11}$", ErrorMessage = "El teléfono debe tener exactamente 11 dígitos.")]
     public string? PhoneNumber { get; init; }
 
     public ProfileType ProfileType { get; init; } = ProfileType.Personal;

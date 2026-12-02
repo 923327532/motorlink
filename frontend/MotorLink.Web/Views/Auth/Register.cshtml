@@ -59,7 +59,7 @@
         </div>
         <div class="col-sm-6">
             <label asp-for="PhoneNumber" class="form-label"></label>
-            <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" inputmode="tel" />
+            <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" inputmode="numeric" maxlength="11" pattern="\d{11}" placeholder="11 dígitos" />
             <span asp-validation-for="PhoneNumber" class="field-validation-error"></span>
         </div>
     </div>
