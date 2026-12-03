@@ -78,6 +78,7 @@ public sealed class VehicleImageService(
             throw BusinessValidationException.For("file", "El contenido del archivo no coincide con su tipo declarado.");
 
         // 4) Subida al proveedor (fuera de la transacción de BD).
+        var sizeBytes = buffer.Length;
         buffer.Position = 0;
         StoredImage stored;
         try
@@ -99,7 +100,7 @@ public sealed class VehicleImageService(
                 var img = new VehicleImage
                 {
                     Id = Guid.NewGuid(), VehicleId = vehicleId, Url = stored.Url, ProviderPublicId = stored.PublicId,
-                    ContentType = detected, SizeBytes = buffer.Length,
+                    ContentType = detected, SizeBytes = sizeBytes,
                     SortOrder = existing.Count == 0 ? 0 : existing.Max() + 1, IsCover = existing.Count == 0
                 };
                 db.VehicleImages.Add(img);
