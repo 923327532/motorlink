@@ -15,7 +15,7 @@ public sealed record StartNegotiationRequest
     [Range(0.01, 1_000_000_000)] public decimal Amount { get; init; }
     /// <summary>Obligatoria para alquileres (DAILY/WEEKLY/MONTHLY); debe omitirse en ventas.</summary>
     public RentPeriod? Periodicity { get; init; }
-    /// <summary>Opcional; si se envía debe coincidir con la moneda de la modalidad.</summary>
+    /// <summary>Moneda de la oferta. Si se omite, se usa la de la modalidad publicada.</summary>
     public Currency? Currency { get; init; }
     [StringLength(1000)] public string? Message { get; init; }
 }
@@ -36,7 +36,10 @@ public sealed record NegotiationDto(
     DateTime CreatedAt, DateTime? UpdatedAt, DateTime ExpiresAt);
 
 public sealed record NegotiationDetailDto(
-    NegotiationDto Negotiation, decimal? ListedPrice, decimal? AgreedAmount, bool AwaitingMyResponse, IReadOnlyList<OfferDto> Offers);
+    NegotiationDto Negotiation, decimal? ListedPrice, decimal? AgreedAmount, bool AwaitingMyResponse, IReadOnlyList<OfferDto> Offers)
+{
+    public Currency ListedCurrency { get; init; }
+}
 
 public enum NegotiationRole { All = 0, Sent = 1, Received = 2 }
 
@@ -77,10 +80,11 @@ public sealed class NegotiationService(IApplicationDbContext db, INotificationSe
                 ?? throw BusinessValidationException.For(nameof(r.OperationType), "La publicación no ofrece esa modalidad.");
             if (op.Status != OperationStatus.Available) throw new ConflictException("Esa modalidad ya no está disponible.");
 
-            if (r.Currency is { } c && c != op.Currency)
-                throw BusinessValidationException.For(nameof(r.Currency), $"La moneda debe ser {op.Currency}, la de la modalidad publicada.");
+            var currency = r.Currency ?? op.Currency;
+            if (!Enum.IsDefined(currency))
+                throw BusinessValidationException.For(nameof(r.Currency), "Selecciona soles o dólares.");
 
-            var listed = ListedPrice(op, r.Periodicity, r.OperationType, out var error);
+            ListedPrice(op, r.Periodicity, r.OperationType, out var error);
             if (error is not null) throw BusinessValidationException.For(nameof(r.Periodicity), error);
 
             if (await db.Negotiations.AnyAsync(n => n.ListingOperationId == op.Id && n.BuyerId == buyerId && Open.Contains(n.Status), ct))
@@ -90,13 +94,13 @@ public sealed class NegotiationService(IApplicationDbContext db, INotificationSe
             var n = new Negotiation
             {
                 Id = Guid.NewGuid(), ListingId = listing.Id, ListingOperationId = op.Id, BuyerId = buyerId, SellerId = listing.SellerId,
-                Status = NegotiationStatus.Pending, Currency = op.Currency, Periodicity = r.Periodicity, InitialAmount = r.Amount,
+                Status = NegotiationStatus.Pending, Currency = currency, Periodicity = r.Periodicity, InitialAmount = r.Amount,
                 ExpiresAt = now + OfferLifetime, LastOfferSequence = 1
             };
-            n.Offers.Add(NewOffer(n.Id, 1, buyerId, r.Amount, op.Currency, r.Periodicity, r.Message));
+            n.Offers.Add(NewOffer(n.Id, 1, buyerId, r.Amount, currency, r.Periodicity, r.Message));
             db.Negotiations.Add(n);
             notifications.Notify(listing.SellerId, "NEGOTIATION_OFFER", "Nueva propuesta",
-                $"Recibiste una propuesta de {Money(op.Currency, r.Amount)} por «{listing.Title}».", n.Id);
+                $"Recibiste una propuesta de {Money(currency, r.Amount)} por «{listing.Title}».", n.Id);
             await db.SaveChangesAsync(ct);
             return await DetailAsync(buyerId, n.Id, ct);
         }, ct);
@@ -210,7 +214,7 @@ public sealed class NegotiationService(IApplicationDbContext db, INotificationSe
         var listed = ListedPrice(op, dto.Periodicity, dto.OperationType, out _);
         var open = dto.Status is NegotiationStatus.Pending or NegotiationStatus.CounterOffer;
         return new NegotiationDetailDto(dto, listed, dto.Status == NegotiationStatus.Accepted ? dto.LastAmount : null,
-            open && dto.LastOfferById != userId, offers);
+            open && dto.LastOfferById != userId, offers) { ListedCurrency = op.Currency };
     }
 
     private static IQueryable<NegotiationDto> Summaries(IQueryable<Negotiation> q) => q.Select(n => new NegotiationDto(

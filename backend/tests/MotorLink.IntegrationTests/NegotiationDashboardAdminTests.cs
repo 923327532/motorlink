@@ -76,11 +76,12 @@ public sealed class NegotiationTests(ApiFactory factory)
         await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "SALE", amount = 20000, periodicity = "DAILY" }), HttpStatusCode.BadRequest); // venta sin periodicidad
         await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "RENT", amount = 60 }), HttpStatusCode.BadRequest);                    // alquiler exige periodicidad
         await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "RENT", amount = 60, periodicity = "MONTHLY" }), HttpStatusCode.BadRequest); // sin tarifa mensual
-        await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "SALE", amount = 20000, currency = "USD" }), HttpStatusCode.BadRequest);   // moneda distinta
         await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "WORK_RENT", amount = 50, periodicity = "DAILY" }), HttpStatusCode.BadRequest); // modalidad inexistente
         await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = Guid.NewGuid(), operationType = "SALE", amount = 100 }), HttpStatusCode.NotFound);
 
-        var n = await buyer.Json_(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "SALE", amount = 20000 }), HttpStatusCode.Created);
+        var n = await buyer.Json_(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "SALE", amount = 20000, currency = "USD" }), HttpStatusCode.Created);
+        Assert.Equal("USD", n.GetProperty("negotiation").GetProperty("currency").GetString());
+        Assert.Equal("PEN", n.GetProperty("listedCurrency").GetString());
         var nid = n.GetProperty("negotiation").GetProperty("id").GetGuid();
         await Session.Expect(buyer.Post("/api/v1/negotiations", new { listingId = lid, operationType = "SALE", amount = 21000 }), HttpStatusCode.Conflict); // ya hay una abierta
 
@@ -91,8 +92,8 @@ public sealed class NegotiationTests(ApiFactory factory)
         Assert.Equal(0, (await stranger.Json_(stranger.Get("/api/v1/negotiations"))).GetProperty("totalCount").GetInt32());
 
         // Moneda y periodicidad se mantienen en las contrapropuestas
-        var c = await owner.Json_(owner.Post($"/api/v1/negotiations/{nid}/offers", new { amount = 24000, currency = "USD" }), HttpStatusCode.Created);
-        Assert.All(c.GetProperty("offers").EnumerateArray(), o => Assert.Equal("PEN", o.GetProperty("currency").GetString()));
+        var c = await owner.Json_(owner.Post($"/api/v1/negotiations/{nid}/offers", new { amount = 24000, currency = "PEN" }), HttpStatusCode.Created);
+        Assert.All(c.GetProperty("offers").EnumerateArray(), o => Assert.Equal("USD", o.GetProperty("currency").GetString()));
 
         // Filtros por rol
         Assert.Equal(1, (await buyer.Json_(buyer.Get("/api/v1/negotiations?role=SENT"))).GetProperty("totalCount").GetInt32());

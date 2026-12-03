@@ -33,6 +33,7 @@ export function initListingActions() {
     const form = document.querySelector('[data-offer-form]');
     if (form) {
         const op = form.querySelector('[name="OperationType"]');
+        const currency = form.querySelector('[name="Currency"]');
         const period = form.querySelector('[name="Periodicity"]');
         const periodWrap = form.querySelector('[data-period-wrap]');
         const hint = form.querySelector('[data-offer-hint]');
@@ -46,11 +47,15 @@ export function initListingActions() {
                 [...period.options].forEach(p => { const has = !!o.dataset[p.value.toLowerCase()]; p.hidden = !has; p.disabled = !has; });
                 if (!period.value || period.selectedOptions[0]?.disabled) period.value = [...period.options].find(p => !p.disabled)?.value ?? '';
             }
-            symbol.textContent = o.dataset.symbol;
+            symbol.textContent = currency.selectedOptions[0].dataset.symbol;
             const listed = rent ? o.dataset[period.value.toLowerCase()] : o.dataset.sale;
             hint.textContent = listed ? `Precio publicado: ${money(o.dataset.symbol, listed)}${rent ? ' ' + period.selectedOptions[0].text.toLowerCase() : ''}` : '';
         };
-        op.addEventListener('change', sync);
+        op.addEventListener('change', () => {
+            currency.value = op.selectedOptions[0].dataset.currency;
+            sync();
+        });
+        currency.addEventListener('change', sync);
         period.addEventListener('change', sync);
         sync();
     }

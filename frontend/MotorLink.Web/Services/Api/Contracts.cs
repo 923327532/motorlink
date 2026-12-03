@@ -85,7 +85,10 @@ public sealed record NegotiationSummary(
     string Currency, string? Periodicity, decimal InitialAmount, decimal LastAmount, Guid LastOfferById, DateTime CreatedAt, DateTime? UpdatedAt, DateTime ExpiresAt);
 
 public sealed record OfferInfo(Guid Id, int Sequence, Guid OfferedById, decimal Amount, string Currency, string? Periodicity, string? Message, DateTime CreatedAt);
-public sealed record NegotiationDetail(NegotiationSummary Negotiation, decimal? ListedPrice, decimal? AgreedAmount, bool AwaitingMyResponse, IReadOnlyList<OfferInfo> Offers);
+public sealed record NegotiationDetail(NegotiationSummary Negotiation, decimal? ListedPrice, decimal? AgreedAmount, bool AwaitingMyResponse, IReadOnlyList<OfferInfo> Offers)
+{
+    public string? ListedCurrency { get; init; }
+}
 
 // ---- Planes y suscripciones ----
 public sealed record PlanInfo(int Id, string Code, string Name, decimal MonthlyPrice, int MaxActiveListings, int MaxPhotosPerVehicle, int MaxFeaturedListings,

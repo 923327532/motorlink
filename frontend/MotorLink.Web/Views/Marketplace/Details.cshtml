@@ -225,7 +225,7 @@
                             @foreach (var o in openOps)
                             {
                                 var rent = o.OperationType != "SALE";
-                                <option value="@o.OperationType" data-rent="@(rent ? "true" : "false")" data-symbol="@Ui.Symbol(o.Currency)" data-sale="@o.SalePrice" data-daily="@o.DailyRate" data-weekly="@o.WeeklyRate" data-monthly="@o.MonthlyRate">@Ui.Operation(o.OperationType)</option>
+                                <option value="@o.OperationType" data-rent="@(rent ? "true" : "false")" data-currency="@o.Currency" data-symbol="@Ui.Symbol(o.Currency)" data-sale="@o.SalePrice" data-daily="@o.DailyRate" data-weekly="@o.WeeklyRate" data-monthly="@o.MonthlyRate">@Ui.Operation(o.OperationType)</option>
                             }
                         </select>
                     </div>
@@ -236,9 +236,16 @@
                         </select>
                     </div>
                     <div>
+                        <label class="form-label" for="offer-currency">Moneda de tu oferta</label>
+                        <select id="offer-currency" name="Currency" class="form-select">
+                            <option value="PEN" data-symbol="S/" selected="@(openOps[0].Currency == "PEN")">Soles (PEN)</option>
+                            <option value="USD" data-symbol="US$" selected="@(openOps[0].Currency == "USD")">Dólares (USD)</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="form-label" for="offer-amount">Tu oferta</label>
                         <div class="input-group">
-                            <span class="input-group-text" data-symbol>S/</span>
+                            <span class="input-group-text" data-symbol>@Ui.Symbol(openOps[0].Currency)</span>
                             <input id="offer-amount" name="Amount" class="form-control" type="number" min="0.01" step="0.01" inputmode="decimal" required />
                         </div>
                         <div class="form-text" data-offer-hint></div>

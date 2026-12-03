@@ -22,6 +22,7 @@ public sealed class StartNegotiationForm
 {
     [Required] public Guid ListingId { get; set; }
     [Required] public string OperationType { get; set; } = "";
+    [RegularExpression("^(PEN|USD)$", ErrorMessage = "Selecciona soles o dólares.")] public string? Currency { get; set; }
     public string? Periodicity { get; set; }
     [Range(0.01, 1_000_000_000, ErrorMessage = "Ingresa un monto mayor a cero.")] public decimal Amount { get; set; }
     [StringLength(1000)] public string? Message { get; set; }
@@ -63,7 +64,7 @@ public sealed class NegotiationsController(INegotiationsApi negotiations) : Dash
         }
         var r = await negotiations.StartAsync(new
         {
-            listingId = form.ListingId, operationType = form.OperationType, amount = form.Amount,
+            listingId = form.ListingId, operationType = form.OperationType, amount = form.Amount, currency = form.Currency,
             periodicity = form.OperationType == "SALE" ? null : form.Periodicity, message = form.Message
         }, ct);
         if (!r.Success)

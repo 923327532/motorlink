@@ -66,7 +66,7 @@
             <div class="ml-card__head"><h3>Condiciones</h3></div>
             <div class="ml-card__body">
                 <dl class="kv">
-                    <dt>Precio publicado</dt><dd>@(Model.Detail.ListedPrice is { } lp ? Ui.Money(n.Currency, lp) + " " + Ui.Period(n.Periodicity) : "—")</dd>
+                    <dt>Precio publicado</dt><dd>@(Model.Detail.ListedPrice is { } lp ? Ui.Money(Model.Detail.ListedCurrency ?? n.Currency, lp) + " " + Ui.Period(n.Periodicity) : "—")</dd>
                     <dt>Primera oferta</dt><dd>@Ui.Money(n.Currency, n.InitialAmount)</dd>
                     <dt>Última oferta</dt><dd>@Ui.Money(n.Currency, n.LastAmount)</dd>
                     <dt>Moneda</dt><dd>@n.Currency</dd>
