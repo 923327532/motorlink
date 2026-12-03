@@ -9,6 +9,9 @@ namespace MotorLink.Application.Vehicles;
 
 public sealed record StoredImage(string Url, string PublicId);
 
+public sealed class ImageUploadException(Exception cause)
+    : Exception("No se pudo enviar la foto al almacenamiento de imágenes.", cause);
+
 /// <summary>Abstracción del proveedor de imágenes (Cloudinary). La aplicación nunca depende del SDK concreto.</summary>
 public interface IImageStorageService
 {
@@ -76,7 +79,15 @@ public sealed class VehicleImageService(
 
         // 4) Subida al proveedor (fuera de la transacción de BD).
         buffer.Position = 0;
-        var stored = await storage.UploadAsync(buffer, detected, $"motorlink/vehicles/{vehicleId}", ct);
+        StoredImage stored;
+        try
+        {
+            stored = await storage.UploadAsync(buffer, detected, $"motorlink/vehicles/{vehicleId}", ct);
+        }
+        catch (Exception ex) when (ex is not DomainException and not OperationCanceledException)
+        {
+            throw new ImageUploadException(ex);
+        }
 
         // 5) Registro atómico con verificación definitiva del límite; si falla, se compensa borrando el archivo del proveedor.
         try

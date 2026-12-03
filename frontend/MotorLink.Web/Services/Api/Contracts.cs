@@ -9,6 +9,7 @@ namespace MotorLink.Web.Services.Api;
 public sealed record ApiError(int Status, string Title, string? Detail, IReadOnlyDictionary<string, string[]> FieldErrors, string? Code = null)
 {
     public string Message => Detail ?? Title;
+    public string? TraceId { get; init; }
 }
 
 public sealed record ApiResult<T>(T? Value, ApiError? Error)

@@ -106,7 +106,7 @@ public abstract class ApiClientBase(HttpClient http)
             401 => "Credenciales no válidas", 403 => "Acceso denegado", 404 => "No encontrado", 423 => "Cuenta bloqueada",
             429 => "Demasiadas solicitudes", _ => "No se pudo completar la operación"
         };
-        string? detail = null, code = null;
+        string? detail = null, code = null, traceId = null;
 
         if (hasProblemBody)
         {
@@ -117,12 +117,13 @@ public abstract class ApiClientBase(HttpClient http)
                 if (root.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String) title = t.GetString()!;
                 if (root.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String) detail = d.GetString();
                 if (root.TryGetProperty("code", out var c) && c.ValueKind == JsonValueKind.String) code = c.GetString();
+                if (root.TryGetProperty("traceId", out var trace) && trace.ValueKind == JsonValueKind.String) traceId = trace.GetString();
                 if (root.TryGetProperty("errors", out var errs) && errs.ValueKind == JsonValueKind.Object)
                     foreach (var p in errs.EnumerateObject())
                         fieldErrors[p.Name] = p.Value.EnumerateArray().Select(e => e.GetString() ?? "").ToArray();
             }
             catch (JsonException) { /* cuerpo no interpretable: se usa el título genérico */ }
         }
-        return new ApiError(status, title, detail, fieldErrors, code);
+        return new ApiError(status, title, detail, fieldErrors, code) { TraceId = traceId };
     }
 }

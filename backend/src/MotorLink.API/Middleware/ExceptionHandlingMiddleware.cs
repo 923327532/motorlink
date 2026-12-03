@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MotorLink.Domain.Exceptions;
+using MotorLink.Application.Vehicles;
 
 namespace MotorLink.API.Middleware;
 
@@ -56,6 +57,11 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
                 break;
             case ConflictException:
                 problem = Create(409, "Conflicto", ex.Message);
+                break;
+            case ImageUploadException:
+                logger.LogError(ex, "Error al enviar la foto al almacenamiento en {Path}", context.Request.Path);
+                problem = Create(502, "Error de almacenamiento", ex.Message);
+                problem.Extensions["code"] = "IMAGE_STORAGE_UPLOAD_FAILED";
                 break;
             case DbUpdateConcurrencyException:
                 // Concurrencia optimista: otra solicitud modificó el mismo registro.

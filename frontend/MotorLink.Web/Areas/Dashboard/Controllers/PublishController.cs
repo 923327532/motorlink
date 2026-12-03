@@ -107,7 +107,7 @@ public sealed class PublishController(IVehiclesApi vehicles, IListingsApi listin
     }
 
     private IActionResult Fail(ApiError e) =>
-        Json(new { ok = false, message = e.FieldErrors.Count == 1 ? e.FieldErrors.Values.First()[0] : e.FieldErrors.Count > 0 ? "Revisa los campos marcados." : e.Message, errors = e.FieldErrors, code = e.Code }, e.Status is >= 400 and < 600 ? e.Status : 502);
+        Json(new { ok = false, message = e.FieldErrors.Count == 1 ? e.FieldErrors.Values.First()[0] : e.FieldErrors.Count > 0 ? "Revisa los campos marcados." : e.Message, errors = e.FieldErrors, code = e.Code, traceId = e.TraceId }, e.Status is >= 400 and < 600 ? e.Status : 502);
 
     private JsonResult Json(object value, int status) => new(value) { StatusCode = status };
 }
