@@ -1,6 +1,8 @@
 @{
     var isAdmin = User.IsInRole("ADMIN");
-    var nav = new SideNavModel(NavMenus.Dashboard);
+    var nav = new SideNavModel(isAdmin
+        ? [..NavMenus.Dashboard, new NavItem("Aprobar publicaciones", "/admin/listings", "shield-check", "AdminModeration", Group: "Administración")]
+        : NavMenus.Dashboard);
 }
 <!DOCTYPE html>
 <html lang="es">
